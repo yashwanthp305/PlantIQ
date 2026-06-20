@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PLANT IQ | Enterprise Smart Farming Dashboard</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Product+Sans:wght@400;700&family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/indiaLow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+    <script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+
+    <style>
+        :root {
+            --p-green: #1e8e3e; --g-blue: #1a73e8; --g-red: #d93025;
+            --g-yellow: #f9ab00; --g-green: #34a853; --dark: #202124;
+            --gray: #5f6368; --bg: #f8f9fa;
+            --card-sh: 0 1px 3px rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            --transit: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: #3c4043; line-height: 1.6; position: relative; min-height: 100vh; padding-bottom: 300px; }
+
+        /* --- STYLISH LOGIN BUTTON --- */
+        .login-btn-premium {
+            background: linear-gradient(135deg, var(--g-blue), #1557b0);
+            color: white !important;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transit);
+            text-decoration: none;
+            border: none;
+            font-size: 14px;
+        }
+        .login-btn-premium:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* --- MAIN UI --- */
+        header {
+            background: #fff; padding: 10px 5%; border-bottom: 1px solid #dadce0;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+        }
+
+        .nav-links { display: flex; gap: 30px; list-style: none; }
+        .nav-links a { text-decoration: none; color: var(--gray); font-size: 14px; font-weight: 500; transition: 0.3s; }
+        .nav-links a:hover { color: var(--g-blue); }
+
+        .hero {
+            height: 400px; background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1600&q=80') center/cover;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; color: white;
+        }
+
+        .grid { max-width: 1400px; margin: -50px auto 50px; padding: 0 5%; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px; }
+        .card { background: white; border-radius: 12px; padding: 25px; box-shadow: var(--card-sh); }
+
+        .sat-card { background: #202124; color: #e8eaed; position: relative; overflow: hidden; }
+        .scan-anim { position: absolute; width: 100%; height: 2px; background: var(--g-blue); top: 0; left: 0; box-shadow: 0 0 15px var(--g-blue); animation: scan 4s infinite linear; opacity: 0.5; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+
+        /* --- MAP INTEGRATION STYLES --- */
+        .map-section-container {
+            max-width: 1400px;
+            margin: 0 auto 50px;
+            padding: 0 5%;
+        }
+        
+        .map-card-wrapper {
+            background: white;
+            border-radius: 20px;
+            box-shadow: var(--card-sh);
+            display: flex;
+            height: 600px;
+            overflow: hidden;
+            border: 1px solid #dadce0;
+        }
+
+        #chartdiv {
+            flex: 1.5;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        .map-info-sidebar {
+            flex: 1;
+            padding: 40px;
+            background: #202124;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .map-header h1 { color: #55efc4; font-size: 28px; margin-bottom: 5px; }
+        .status-badge { background: #00b894; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: bold; display: inline-block; margin-bottom: 20px; }
+        .data-box { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 15px; border-left: 4px solid #00b894; }
+        .data-box h3 { margin: 0 0 5px 0; font-size: 12px; color: #9aa0a6; text-transform: uppercase; }
+        .data-box p { margin: 0; font-size: 16px; font-weight: 500; }
+        /* --- END MAP STYLES --- */
+
+        .modules-section { padding: 40px 5% 60px; max-width: 1400px; margin: auto; }
+        .module-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .module-item { 
+            background: white; border-radius: 12px; overflow: hidden; border: 1px solid #eee;
+            transition: var(--transit); cursor: pointer;
+        }
+        .module-item:hover { transform: translateY(-8px); box-shadow: var(--card-sh); border-color: var(--g-green); }
+        .module-img { height: 180px; background-size: cover; background-position: center; }
+        .module-info { padding: 25px; }
+
+        .weather-val { font-size: 42px; font-weight: 700; color: var(--g-blue); }
+        
+        .chatbot-container { position: fixed; bottom: 30px; right: 30px; z-index: 2000; }
+        .chat-toggle { background-color: var(--g-green); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+        .chat-window { position: absolute; bottom: 80px; right: 0; width: 350px; height: 450px; background-color: white; border-radius: 12px; box-shadow: 0 5px 20px rgba(0,0,0,0.2); display: none; flex-direction: column; overflow: hidden; border: 1px solid #eee; }
+        
+    
+/* Ensure the Chemical Scanner is the TOP most layer */
+.chem-scanner-overlay {
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100vw; 
+    height: 100vh;
+    background: rgba(0,0,0,0.9); 
+    z-index: 9999; /* Higher than footer and chatbot */
+    display: none; 
+    align-items: center; 
+    justify-content: center;
+    backdrop-filter: blur(10px);
+}
+
+
+
+/* Custom Styles for New Modules */
+.market-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f1f3f4;
+}
+.crop-info { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 13px; }
+.price-info { text-align: right; }
+.price-val { display: block; font-weight: 800; font-size: 14px; color: var(--dark); }
+.price-trend { font-size: 10px; font-weight: 700; }
+.price-trend.up { color: var(--g-green); }
+.price-trend.down { color: var(--g-red); }
+
+.battery-status {
+    width: 100%;
+    height: 30px;
+    background: #e8eaed;
+    border-radius: 6px;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid #dadce0;
+    margin-top: 10px;
+}
+.battery-level {
+    height: 100%;
+    background: linear-gradient(90deg, #34a853, #b7e1cd);
+    width: 85%; /* Default level */
+}
+.battery-text {
+    position: absolute;
+    width: 100%;
+    text-align: center;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--dark);
+}
+.module-img {
+    display: block !important;    /* Forces the element to exist */
+    width: 100% !important;       /* Fills the box width */
+    height: 200px !important;     /* Forces a visible height */
+    background-color: #f0f0f0;    /* Shows a gray box if the image fails */
+    background-size: cover;       /* Ensures the image fills the box */
+    background-position: center;
+}
+
+
+/* 1. The Container: Create the 3-column grid */
+.modules-section {
+    display: grid;
+    /* This creates exactly 3 equal columns */
+    grid-template-columns: repeat(3, 1fr); 
+    gap: 20px; /* Space between the boxes */
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto; /* Centers the whole section */
+}
+
+/* 2. The Box: Styling each individual module */
+.module-item {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    overflow: hidden; /* Ensures image corners stay rounded */
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Makes all boxes the same height */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* Hover effect for better UI */
+.module-item:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+}
+
+/* 3. The Image: Making it fill the top of the box */
+.module-img {
+    width: 100%;
+    height: 180px; /* Fixed height for consistency across all 3 boxes */
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* 4. The Text Area: Styling the information below the image */
+.module-info {
+    padding: 20px;
+    flex-grow: 1; /* Pushes the text to fill the box */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+/* Responsive: Change to 1 column on small phone screens */
+@media (max-width: 768px) {
+    .modules-section {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* Optimized Video Section */
+.video-section-container {
+    max-width: 1400px;
+    margin: 40px auto;
+    padding: 0 5%;
+}
+
+.video-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.video-card {
+    background: white;
+    border-radius: 12px;
+    padding: 15px;
+    box-shadow: var(--card-sh);
+    transition: var(--transit);
+}
+
+.video-card:hover {
+    transform: translateY(-5px);
+}
+
+.video-card video {
+    width: 100%;
+    height: 200px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: #000;
+}
+
+.video-card h3 {
+    margin: 15px 0 5px;
+    font-size: 16px;
+    color: var(--dark);
+}
+
+.video-card p {
+    font-size: 13px;
+    color: var(--gray);
+}
+
+/* --- CORRECTED MODULE GRID SYSTEM --- */
+.modules-section {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr); /* Forces exactly 3 columns */
+    gap: 25px;
+    max-width: 1300px;
+    margin: 40px auto;
+    padding: 0 5%;
+}
+
+.module-item {
+    background: white;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #dadce0;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    flex-direction: column;
+    height: 100%; /* Keeps all boxes same height */
+    text-decoration: none;
+    color: inherit;
+}
+
+.module-item:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    border-color: #34a853;
+}
+
+.module-img {
+    width: 100%;
+    height: 200px;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.module-info {
+    padding: 20px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.module-info span {
+    font-size: 11px;
+    color: #1a73e8;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.module-info h4 {
+    margin: 10px 0;
+    font-size: 18px;
+    color: #202124;
+}
+
+.module-info p {
+    font-size: 14px;
+    color: #5f6368;
+    line-height: 1.5;
+}
+
+/* Responsive Fix: 2 columns for tablets, 1 for phones */
+@media (max-width: 1024px) {
+    .modules-section { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 650px) {
+    .modules-section { grid-template-columns: 1fr; }
+}
+
+
+/* This sets the entire page to a flexible column */
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; /* Forces body to be at least the height of the screen */
+    margin: 0;
+    padding-bottom: 0 !important; /* Removes the old padding causing the overlap */
+}
+
+/* This container takes up all available space, pushing the footer to the bottom */
+#main-app {
+    flex: 1 0 auto;
+}
+
+/* The footer will now naturally sit at the very end of the page flow */
+footer {
+    flex-shrink: 0;
+    background: #1a1c1e;
+    color: #e8eaed;
+    padding: 40px 20px;
+    border-top: 4px solid #1e8e3e; /* Matches your dashboard green */
+    z-index: 10;
+}
+    </style>
+
+</head>
+<body>
+       <h1>{{ title }}</h1>
+ 
+
+<div id="main-app">
+    <header>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-seedling" style="color: var(--g-green); font-size: 24px;"></i>
+            <h1 style="font-family: 'Product Sans'; font-size: 20px;">PLANT IQ</h1>
+        </div>
+        <nav>
+            <ul class="nav-links">
+                <li><a href="#" style="color: var(--g-blue); border-bottom: 2px solid var(--g-blue);">DASHBOARD</a></li>
+                <li><a href="/community">COMMUNITY Hub</a></li>
+                <li><a href="/MARKET">MARKET</a></li>
+                <li><a href="/analytics">ANALYTICS</a></li>
+
+                <a href="/?lang=kn">Kannada</a>
+                <a href="/?lang=hi">Hindi</a>
+                <a href="/?lang=te">Telugu</a>
+            </ul>
+
+ 
+        </nav>
+        
+        <div id="auth-section" style="display: flex; align-items: center; gap: 15px;">
+            <a href="/login-page" class="nav-links"><button class="login-btn-premium">Login</button></a>
+            <a href="/register-page" style="text-decoration: none; color: var(--gray); font-size: 14px;">Register</a>
+        </div>
+
+    
+    </header>
+
+    <section class="hero">
+        <h2 style="font-size: 56px; font-weight: 800; margin-bottom: 10px;">Farming, Powered by AI.</h2>
+        <p style="opacity: 0.9; font-size: 18px;">Real-time precision analytics for your exact coordinates.</p>
+        
+        <div class="search-container" style="margin-top: 30px; width: 100%; max-width: 600px; position: relative;">
+            <div class="search-bar" style="background: white; border-radius: 35px; display: flex; align-items: center; padding: 0 25px; height: 55px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+                <i class="fas fa-search" style="color: #bbb; margin-right: 15px;"></i>
+                <input type="text" id="searchInput" placeholder="Search crops, pests, or ask AI..." style="flex: 1; border: none; outline: none; font-size: 16px;">
+                <div style="display: flex; gap: 20px; align-items: center;">
+                    <i class="fas fa-camera" title="Scan Leaf" onclick="openCamera()" style="cursor: pointer; color: var(--gray);"></i>
+                    <i class="fas fa-microphone" id="micBtn" title="Voice Search" onclick="startVoiceSearch()" style="cursor: pointer; color: var(--gray);"></i>
+                </div>
+            </div>
+
+            <div id="camera-container" style="display:none; position:fixed; top:50%; left:50%; transform:translate(-50%, -50%); z-index:9999; background:white; padding:20px; border-radius:15px; box-shadow: 0 4px 20px rgba(0,0,0,0.2); text-align: center;">
+                <video id="video" width="400" height="300" autoplay style="border-radius:10px; background: #000;"></video>
+                <div style="margin-top:15px; display:flex; gap:10px; justify-content: center;">
+                    <button onclick="captureAndPredict()" style="background: var(--p-green); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer;">Scan Leaf</button>
+                    <button onclick="closeCamera()" style="background:#eee; border:none; padding:10px 20px; border-radius:20px; cursor: pointer;">Close</button>
+                </div>
+                <div id="prediction-result" style="margin-top:15px; font-weight:bold; color: var(--p-green); min-height: 20px;"></div>
+            </div>
+        </div>
+
+        <div id="live-loc-text" style="margin-top: 25px; font-weight: 600; color: #fff; background: rgba(255,255,255,0.2); padding: 8px 20px; border-radius: 30px;">
+            <i class="fas fa-satellite-dish"></i> <span id="location-status">Syncing Satellite Link...</span>
+        </div>
+    </section>
+
+    <div class="grid">
+        <div class="card">
+            <h3 style="font-size: 14px; color: var(--gray); margin-bottom: 15px;">LOCAL ATMOSPHERE</h3>
+            <div style="display: flex; align-items: baseline; gap: 5px;">
+                <span class="weather-val" id="temp-val">--</span><span style="font-size: 20px;">°C</span>
+            </div>
+            <p id="weather-label" style="font-size: 14px; color: var(--g-green); font-weight: 600;">Detecting sky condition...</p>
+            <canvas id="weatherChart" height="150"></canvas>
+        </div>
+<div class="card sat-card">
+            <div class="scan-anim"></div>
+            <h3 style="font-size: 14px; color: var(--g-blue); margin-bottom: 20px;"><i class="fas fa-satellite"></i> Satellite Neural Link</h3>
+            <div style="margin-bottom: 20px;">
+                <p style="font-size: 12px; opacity: 0.7;">Soil Nitrogen Index</p>
+                <div style="height: 6px; background: #333; border-radius: 3px; margin-top: 5px;">
+                    <div style="width: 78%; height: 100%; background: var(--g-green); border-radius: 3px;"></div>
+                </div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <p style="font-size: 12px; opacity: 0.7;">Moisture Saturation</p>
+                <div style="height: 6px; background: #333; border-radius: 3px; margin-top: 5px;">
+                    <div id="moisture-bar" style="width: 0%; height: 100%; background: var(--g-blue); border-radius: 3px; transition: 2s;"></div>
+                </div>
+            </div>
+            <div style="padding: 12px; background: rgba(255,255,255,0.05); border-radius: 8px; font-size: 12px; border-left: 3px solid var(--g-yellow);">
+                <i class="fas fa-robot" style="color: var(--g-yellow);"></i> <strong>AI Insight:</strong> 
+                <span id="ai-status">Scanning geolocation data...</span>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="font-size: 14px; color: var(--gray); margin-bottom: 15px;">NUTRIENT COMPOSITION</h3>
+            <canvas id="soilChart" height="200"></canvas>
+        </div>
+    </div>
+    <div class="card market-card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+        <h3 style="font-size: 14px; color: var(--gray);"><i class="fas fa-chart-line"></i> LIVE MARKET RATES</h3>
+        <span style="font-size: 10px; background: #e8f0fe; color: var(--g-blue); padding: 2px 8px; border-radius: 10px;">LIVE - INDIA</span>
+    </div>
+
+        <div class="card chem-card" id="chem-status-card">
+    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <h3 style="font-size: 14px; color: var(--gray);">CHEMICAL DOCTOR</h3>
+        <span class="risk-indicator" id="risk-lvl" style="background: var(--gray);">READY</span>
+    </div>
+    <div id="chem-placeholder" style="margin-top: 15px;">
+        <p style="font-size: 13px; color: var(--gray);">Scan a pesticide or fertilizer label to check safety and dosage.</p>
+        <button onclick="openChemScanner()" class="login-btn-premium" style="margin-top: 15px; width: 100%; background: var(--dark);">
+            <i class="fas fa-barcode"></i> SCAN CHEMICAL
+        </button>
+    </div>
+    <div id="chem-results" class="hidden" style="margin-top: 15px; display:none;">
+        <h2 id="res-name" style="margin-bottom: 5px;">---</h2>
+        <p id="res-dosage" style="font-weight: 700; color: var(--g-blue); font-size: 18px;"></p>
+        <p id="res-effects" style="font-size: 12px; margin: 10px 0; color: var(--gray);"></p>
+        <div id="res-alt" style="background: #f8f9fa; padding: 10px; border-radius: 8px; font-size: 12px;"></div>
+    </div>
+</div>
+
+
+<div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 13px; color: var(--gray); text-transform: uppercase;">Market Prices (India)</h3>
+                <i class="fas fa-sync-alt" style="font-size: 12px; color: var(--g-blue);"></i>
+            </div>
+            
+            <div class="market-item">
+                <div class="crop-info">
+                    <img src="https://cdn-icons-png.flaticon.com/512/1202/1202125.png" width="24" alt="Tomato">
+                    <span>Tomato</span>
+                </div>
+                <div class="price-info">
+                    <span class="price-val">₹32/kg</span>
+                    <span class="price-trend up"><i class="fas fa-caret-up"></i> 12%</span>
+                </div>
+            </div>
+
+            <div class="market-item">
+                <div class="crop-info">
+                    <img src="https://cdn-icons-png.flaticon.com/512/2909/2909761.png" width="24" alt="Wheat">
+                    <span>Wheat</span>
+                </div>
+                <div class="price-info">
+                    <span class="price-val">₹24/kg</span>
+                    <span class="price-trend down"><i class="fas fa-caret-down"></i> 2%</span>
+                </div>
+            </div>
+            <p style="font-size: 10px; color: var(--gray); margin-top: 10px; text-align: center;">Data source: Agmarknet Live</p>
+        </div>
+
+        <div class="card" style="border-bottom: 4px solid var(--g-yellow);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 style="font-size: 13px; color: var(--gray);">ENERGY MONITOR</h3>
+                <i class="fas fa-bolt" style="color: var(--g-yellow);"></i>
+            </div>
+
+            <div class="battery-status">
+                <div class="battery-level"></div>
+                <span class="battery-text">85% CHARGED</span>
+            </div>
+
+            <div style="margin-top: 15px; background: #fffcf0; padding: 10px; border-radius: 8px; border: 1px solid #ffeeba;">
+                <p style="font-size: 12px; font-weight: 700; color: #856404;">Tata Power Solar Recommendation</p>
+                <p style="font-size: 11px; color: #856404; margin-top: 4px;">Ideal for rural irrigation pumps. High durability & low maintenance.</p>
+                <p style="font-size: 11px; color: var(--p-green); font-weight: 700; margin-top: 8px;">
+                    <i class="fas fa-check-circle"></i> Govt. Subsidy: 60% Available
+                </p>
+            </div>
+        </div>
+
+
+
+        
+    <section class="map-section-container">
+        <h2 style="margin-bottom: 25px; font-size: 24px;">National Agricultural Insights</h2>
+        <div class="map-card-wrapper">
+            <div id="chartdiv"></div>
+            <div class="map-info-sidebar">
+                <div id="map-welcome">
+                    <h2 style="color: var(--g-green);">Wonderful India</h2>
+                    <p style="opacity: 0.7; font-size: 14px; margin-top: 10px;">Click on any state to analyze local crop patterns and status.</p>
+                </div>
+                <div id="map-details" style="display: none;">
+                    <div class="map-header">
+                        <span class="status-badge">AGRI-LIVE DATA</span>
+                        <h1 id="map-state-name">State</h1>
+                    </div>
+                    <div class="data-box">
+                        <h3>Major Crops Grown</h3>
+                        <p id="map-crops-list">Loading...</p>
+                    </div>
+                    <div class="data-box">
+                        <h3>Agricultural Status</h3>
+                        <p id="map-agri-status">Loading...</p>
+                    </div>
+                    <div class="data-box">
+                        <h3>Primary Output</h3>
+                        <p id="map-top-crop">Loading...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+
+
+
+
+
+<!---model 1-->
+
+
+    <section class="modules-section">
+
+        <a href="/tools" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url(https://tse4.mm.bing.net/th/id/OIP.KRbqJmuuGfb7uwh1zfqUbgHaE8?rs=1&pid=ImgDetMain&o=7&rm=3)"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;">TOOLS</span>
+            <h4 style="margin: 8px 0 12px;"> Automated / Smart Farming Tools</h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimal tool suggestions tailored to your soil composition.</p>
+        </div>
+    </div>
+</a>
+
+<a href="/weather" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+       <div class="module-img" style="background-image: url(https://tse4.mm.bing.net/th/id/OIP.s9axRLY8EdEmBpcXbs8x2AHaE7?rs=1&pid=ImgDetMain&o=7&rm=3)"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;"> Farm Weather Forecast</span>
+            <h4 style="margin: 8px 0 12px;"> Farm Weather</h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimal tool suggestions tailored to your soil composition.</p>
+        </div>
+    </div>
+</a>
+
+<a href="/cow" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url('https://images.unsplash.com/photo-1596733430284-f7437764b1a9?auto=format&fit=crop&w=600&q=80')"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;">LIVESTOCK</span>
+            <h4 style="margin: 8px 0 12px;">SMART DAIRY </h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimal tool suggestions tailored to your soil composition.</p>
+        </div>
+    </div>
+</a>
+
+            
+
+<a href="/subsidy" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url(https://tse4.mm.bing.net/th/id/OIP.HjuTzY4ZCrcFw9-LunoZNAHaEK?rs=1&pid=ImgDetMain&o=7&rm=3)"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;">SUBSIDY</span>
+            <h4 style="margin: 8px 0 12px;">Subsidy Mitra</h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimal tool suggestions tailored to your soil composition.</p>
+        </div>
+    </div>
+</a>
+
+
+   <a href="/soil" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url(https://alpinecollege.edu.in/wp-content/uploads/2024/11/360_F_1003791103_tyADZr8MxryiyN9hfeOmkpMn6B133Cmv.jpg)"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;">SOIL </span>
+            <h4 style="margin: 8px 0 12px;">SoilSense</h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimal tool suggestions tailored to your soil composition.</p>
+        </div>
+    </div>
+</a>
+
+
+
+
+
+      <a href="/aqi" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url(https://b3294458.smushcdn.com/3294458/wp-content/uploads/2022/05/Air-Quality-INDEX.png?lossy=2&strip=1&webp=1)"></div>
+        <div class="module-info">
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;">AQI Fresh Air </span>
+            <h4 style="margin: 8px 0 12px;">AgriAir</h4>
+            <p style="font-size: 14px; color: var(--gray);">Optimize your farm's air quality with real-time monitoring.</p>
+        </div>
+    </div>
+</a>     
+
+
+<!---- vedio--->
+  <section class="video-section-container">
+    <h2 style="margin-bottom: 25px; font-size: 24px;">Guided Tutorials</h2>
+    <div class="video-grid">
+        <div class="video-card">
+            <video controls poster="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=600&q=80">
+                <source src="{{ url_for('static', filename='videos/Translate.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <h3>How to Use PlantIQ</h3>
+            <p>Master the core features of your AI farming assistant.</p>
+        </div>
+
+        <div class="video-card">
+            <video controls poster="https://images.unsplash.com/photo-1560693225-b8507d6f3aa9?auto=format&fit=crop&w=600&q=80">
+                <source src="{{ url_for('static', filename='videos/Aitutorial.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <h3>Marketplace Guide</h3>
+            <p>Learn how to list and sell your crops at competitive rates.</p>
+        </div>
+    </div>
+</section>
+
+
+<section class="video-section-container">
+    <h2 style="margin-bottom: 25px; font-size: 24px;">Guided Tutorials</h2>
+    <div class="video-grid">
+        <div class="video-card">
+            <video controls poster="https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=600&q=80">
+                <source src="{{ url_for('static', filename='videos/Full tutorial.mp4') }}" type="video/mp4">
+                Your browser does not support the video tag.
+            </video>
+            <h3>How to Use PlantIQ</h3>
+            <p>Master the core features of your AI farming assistant.</p>
+        </div>     
+</section>
+
+
+<!---- vedio End --->
+
+
+<!---- models 2--->
+
+<a href="/startup" style="text-decoration: none; color: inherit;">
+    <div class="module-item">
+        <div class="module-img" style="background-image: url(https://helloentrepreneurs.com/wp-content/uploads/2023/10/Google-Pixel-Series-8-1.jpg)"></div>
+        <div class="module-info"></div>
+            <span style="font-size: 11px; color: var(--g-blue); font-weight: 800;"> AgriX
+</span>
+            <h4 style="margin: 8px 0 12px;"> AgriX – The Future Farming Lab
+</h4>
+            <p style="font-size: 14px; color: var(--gray);"><b>AgriX is a modern farming innovation module that turns agriculture into a tech-driven startup opportunity. It combines AI tools, smart farming, and eco-friendly solutions to help youth start with low investment and build profitable agribusinesses. AgriX makes farming simple, scalable, and future-ready.</b>
+.<br></br>
+⚡ Key Highlights (Easy Points)
+           <br> </br>
+🤖 Smart Farming Tools – AI stick (Mitra Chhadi), farm robots<br>
+♻️ Waste to Wealth – leaf bags, bio-products, eco materials<br>
+🌱 Modern Farming – vertical farming, organic methods<br>
+📱 Digital Platform – farm booking, selling, investing<br>
+💰 Low Investment Start – student-friendly farming ideas<br>
+🌍 Sustainable Future – reduce chemicals, increase eco solutions</br>
+🚀 Startup Opportunities – turn ideas into real businesses</br>
+
+</p>
+</div>
+</div>
+</a>
+
+
+
+
+   <section class="modules-section">
+    <a href="/MARKET" class="module-item">
+        <div class="module-img" style="background-image: url('https://etimg.etb2bimg.com/thumb/msid-119999696,imgsize-26390,width-1200,height=765,overlay-etrealty/commercial/mmrda-gets-rs-3840-crore-from-auction-of-three-plots-in-mumbais-bkc.jpg')"></div>
+        <div class="module-info">
+            <span>AgriBid </span>
+            <h4>Where farmers set the price and buyers compete to win..</h4>
+            <p>An online mandi where crops are sold through live bidding.An online mandi where crops are sold through live bidding.</p>
+        </div>
+    </a>
+
+    <a href="/bhoomilink" class="module-item">
+        <div class="module-img" style="background-image: url('https://intpro.co.zw/wp-content/uploads/2024/11/land-for-rent-1.jpg')"></div>
+        <div class="module-info">
+            <span>BhoomiLink</span>
+            <h4> Where city people can the land to farmers </h4>
+            <p>Connecting Land. Empowering Farmers..</p>
+        </div>
+    </a>
+
+    <body style="margin:0; padding:0;">
+
+<!-- MODULE SECTION (FULL WIDTH GRID) -->
+<div style="
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    padding: 20px;
+    justify-content: center;
+">
+
+    <!-- CARD -->
+    <a href="/ratetree" style="
+        width: 280px;
+        text-decoration: none;
+        color: black;
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    ">
+        <div style="
+            height: 160px;
+            background-image: url('https://tse2.mm.bing.net/th/id/OIP.a5YiJOjdiw-BIyz6FBQY2QAAAA?rs=1&pid=ImgDetMain&o=7&rm=3');
+            background-size: cover;
+        "></div>
+
+        <div style="padding: 15px;">
+            <span style="color: green;">TreeKart</span>
+            <h4>Organical Fruits</h4>
+            <p>Your Tree. Your Harvest. Your Trust.</p>
+        </div>
+    </a>
+
+    <!-- DUPLICATE CARD -->
+    <a href="/seeds" style="
+        width: 280px;
+        text-decoration: none;
+        color: black;
+        background: #fff;
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    ">
+        <div style="
+            height: 160px;
+            background-image: url('https://agriculturistmusa.com/wp-content/uploads/2016/09/Importance-of-Seeds-768x511.jpg');
+            background-size: cover;
+        "></div>
+
+        <div style="padding: 15px;">
+            <span style="color: green;">AgriVani AI</span>
+            <h4>AI-driven AgriTech</h4>
+            <p>Unified Seed Intelligence Engine: Contains a database of over 80+ seed varieties .</p>
+        </div>
+    </a>
+
+</div>
+
+<!-- CONTENT SECTION -->
+<div style="padding: 30px; max-width: 1000px; margin: auto;">
+  <u> <b> <h3>No farmers, no food, no future</h3></b> </u>
+<br>
+ <strong>   <p>
+        🌾 Organic farming is a sustainable way of growing food that protects soil,
+        health, and the environment. Farmers are shifting towards chemical-free production.
+    </p> </strong>
+<br>
+    <ul>
+        <li>Improves soil fertility</li>
+        <li>Reduces chemical pollution</li>
+        <li>Produces healthier food</li>
+        <li>Increases market value</li>
+        <li>Supports sustainability</li>
+    </ul>
+</div>
+
+<!-- TOP LINE -->
+<div style="
+    padding: 40px 20px;
+    text-align: center;
+    background: #f5f5f5;
+    font-family: 'Poppins', sans-serif;
+">
+
+    <!-- SHORT & IMPACT -->
+     <i>
+    <h2 style="margin-bottom: 20px; color: #34a853;">
+        🌱 Farmers are the backbone of India
+    </h2>
+
+    <!-- MEDIUM LINES -->
+    <p style="margin: 8px 0; font-size: 16px;">
+        🌿 Farmers grow the nation
+    </p>
+
+    <p style="margin: 8px 0; font-size: 16px;">
+        🌾 Respect farmers — they sustain life
+    </p>
+
+    <p style="margin: 8px 0; font-size: 16px;">
+        🌻 Support local farmers, support India
+    </p>
+
+    <!-- LONGER IMPACT LINES -->
+    <p style="margin: 12px 0; font-size: 17px; font-weight: 500;">
+        🌼 Farmers feed us, let’s care for them
+    </p>
+
+    <p style="margin: 12px 0; font-size: 17px;">
+        🌸 Farming is noble, farmers are heroes
+    </p>
+
+    <p style="margin: 12px 0; font-size: 17px;">
+        🌺 Celebrate farmers, celebrate life
+    </p>
+
+    <!-- STRONG ENDING -->
+    <p style="margin-top: 20px; font-size: 18px; font-weight: bold;">
+        🌍 Every meal we eat begins with a farmer’s hard work.
+    </p>
+
+    <p style="font-size: 18px; font-weight: bold;">
+        🌞 Behind every grain is a farmer’s sweat.
+    </p>
+
+    <p style="font-size: 18px; font-weight: bold; color:#34a853;">
+        🌿 Farmers are the real heroes of India.
+    </p>
+     </i>
+</div>
+<div style="
+            height: 660px;
+            background-image: url('https://swall.teahub.io/photos/small/0-6274_download-nature-wallpaper-by-heartthrob8-zedge-wallpaper-hd.jpg');
+            background-size: cover;
+        "></div>
+
+
+</div>
+
+<!-- FOOTER -->
+<footer style="
+    width: 100%;
+    background: #0b0b0b;
+    color: #fff;
+    padding: 40px 20px;
+">
+
+    <div style="text-align: center; margin-bottom: 30px;">
+        <h2 style="color: #34a853;">Thank You for Visiting PlantIQ</h2>
+        <p>Empowering Farmers, Enriching Lives.</p>
+    </div>
+
+    <div style="
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        max-width: 1200px;
+        margin: auto;
+        gap: 30px;
+    ">
+
+        <div style="flex:1; min-width:250px;">
+            <h3>PLANT IQ</h3>
+            <p>Advanced AI for agriculture and sustainable farming solutions.</p>
+        </div>
+
+        <div style="flex:1; min-width:250px;">
+            <h3>Contact</h3>
+            <p>📞 +91 80 2839 1234</p>
+            <p>✉️ support@plantiq.ai</p>
+            <p>📍 Bengaluru</p>
+        </div>
+
+        <div style="flex:1; min-width:250px;">
+            <h3>Follow</h3>
+            <a href="#" style="display:block; color:#4da6ff;">Instagram</a>
+            <a href="#" style="display:block; color:#4da6ff;">Facebook</a>
+            <a href="#" style="display:block; color:#4da6ff;">Twitter</a>
+        </div>
+
+    </div>
+
+    <p style="text-align:center; margin-top:30px;">© 2026 PlantIQ</p>
+
+</footer>
+
+<!---- models end  2--->
+
+
+
+
+
+
+
+
+    <div class="chatbot-container">
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header" style="background: #f1f1f1; padding: 15px; border-bottom: 1px solid #eee; display: flex; justify-content: space-between; align-items: center; font-weight: bold;">
+                PlantIQ Assistant
+                <i class="fas fa-times" style="cursor: pointer;" onclick="toggleChat()"></i>
+            </div>
+            <div class="chat-messages" id="chat-messages" style="flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                <div class="message bot" style="background: #f1f3f4; padding: 10px 15px; border-radius: 10px; font-size: 14px; align-self: flex-start;">Hello! I'm your PlantIQ Agro AI. Ask me about crop diseases or soil health.</div>
+            </div>
+            <div class="chat-input-area" style="padding: 10px; border-top: 1px solid #eee; display: flex; gap: 10px;">
+                <input type="text" class="chat-input" id="chat-input" placeholder="Type..." onkeypress="handleChatKeyPress(event)" style="flex: 1; border: 1px solid #ddd; border-radius: 20px; padding: 8px 15px; outline: none;">
+                <div class="chat-send" onclick="sendChatMessage()" style="color: var(--g-blue); cursor: pointer; display: flex; align-items: center;"><i class="fas fa-paper-plane"></i></div>
+            </div>
+        </div>
+        <div class="chat-toggle" onclick="toggleChat()"><i class="fas fa-comments"></i></div>
+    </div>
+
+    
+<div class="chem-scanner-overlay" id="chemOverlay">
+    <div class="scanner-box">
+        <h2 style="margin-bottom: 10px;">Chemical Label AI</h2>
+        <p style="font-size: 14px; color: var(--gray);">Point camera at the brand name or active ingredients.</p>
+        
+        <video id="chemVideo" width="100%" style="border-radius: 15px; margin: 20px 0; background: #000;" autoplay playsinline></video>
+        
+        <input type="number" id="farmSize" placeholder="Enter Acres (e.g. 2.5)" class="dosage-input" min="0">
+        <div style="display: flex; gap: 10px;">
+            <button onclick="processChemical(this)" style="flex: 2; background: var(--g-green); color:white; border:none; padding:15px; border-radius:12px; font-weight:700; cursor:pointer;">ANALYZE LABEL</button>
+            <button onclick="closeChemScanner()" style="flex: 1; background: #eee; border:none; padding:15px; border-radius:12px; cursor:pointer;">CLOSE</button>
+            <button onclick="processChemical(this)" style="flex: 2; background: var(--g-green); color:white; border:none; padding:15px; border-radius:12px; font-weight:700; cursor:pointer;">ANALYZE LABEL</button>
+    </div>
+</div>
+
+    
+
+<script>
+    let wChart, sChart;
+
+    window.onload = () => {
+        initCharts();
+        initLiveIntelligence();
+        checkLoginStatus();
+        initIndiaMap(); // Initialize the Map API
+    };
+
+    function checkLoginStatus() {
+        const authSection = document.getElementById('auth-section');
+        const userName = localStorage.getItem('userName');
+        if (userName) {
+            authSection.innerHTML = `
+                <span style="font-size: 14px; font-weight: 600;">Welcome, ${userName}</span>
+                <button onclick="handleLogout()" style="background:none; border:none; color:var(--g-red); cursor:pointer; font-size: 12px; font-weight:bold;">Logout</button>
+            `;
+        }
+    }
+
+    function handleLogout() {
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userRole');
+        window.location.reload(); 
+    }
+
+    async function initLiveIntelligence() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(async (pos) => {
+                const lat = pos.coords.latitude;
+                const lon = pos.coords.longitude;
+                try {
+                    const geoRes = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`);
+                    const geoData = await geoRes.json();
+                    document.getElementById('location-status').innerText = `Connected: ${geoData.city || 'Local Farm'}`;
+                    const wRes = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m`);
+                    const wData = await wRes.json();
+                    updateUI(wData);
+                } catch (e) {
+                    document.getElementById('location-status').innerText = "Offline Cache Active";
+                }
+            });
+        }
+    }
+
+    function updateUI(data) {
+        document.getElementById('temp-val').innerText = Math.round(data.current_weather.temperature);
+        document.getElementById('weather-label').innerText = data.current_weather.weathercode < 3 ? "Clear & Sunny" : "Overcast Threat";
+        document.getElementById('moisture-bar').style.width = "72%";
+        document.getElementById('ai-status').innerText = "Optimal nitrogen detected. Ideal for fertilizer.";
+        wChart.data.datasets[0].data = data.hourly.temperature_2m.slice(0, 7);
+        wChart.update();
+    }
+
+    // --- INDIA MAP LOGIC (INTEGRATED) ---
+    function initIndiaMap() {
+        const agriData = {
+            "IN-KA": { crops: "Coffee, Silk, Ragi, Maize", status: "70% of India's Coffee production", top: "Coffee" },
+            "IN-MH": { crops: "Cotton, Soyabean, Sugarcane, Grapes", status: "Leading in Horticulture", top: "Sugarcane" },
+            "IN-UP": { crops: "Wheat, Sugarcane, Potatoes, Rice", status: "Sugar Bowl of India", top: "Wheat" },
+            "IN-PB": { crops: "Wheat, Rice, Cotton, Mustard", status: "Highest yield per hectare", top: "Wheat" },
+            "IN-WB": { crops: "Rice, Jute, Tea, Mango", status: "Largest Rice producer", top: "Rice" },
+            "IN-GJ": { crops: "Cotton, Groundnut, Cumin", status: "Top commercial crop state", top: "Cotton" },
+            "IN-RJ": { crops: "Mustard, Bajra, Spices", status: "Largest Mustard producer", top: "Mustard" },
+            "IN-MP": { crops: "Soybean, Pulses, Garlic", status: "Pulse Capital of India", top: "Soybean" },
+            "IN-TN": { crops: "Bananas, Coconut, Turmeric, Rice", status: "Leading in Tropical Fruits", top: "Coconut" },
+            "IN-AP": { crops: "Chillies, Tobacco, Maize", status: "India's Spicy State", top: "Chillies" },
+            "IN-KL": { crops: "Rubber, Pepper, Cardamom", status: "Primary Rubber Source", top: "Rubber" }
+        };
+
+        am5.ready(function() {
+            var root = am5.Root.new("chartdiv");
+            root.setThemes([am5themes_Animated.new(root)]);
+
+            var chart = root.container.children.push(am5map.MapChart.new(root, {
+                panX: "rotateX",
+                panY: "none",
+                projection: am5map.geoMercator()
+            }));
+
+            var polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {
+                geoJSON: am5geodata_indiaLow
+            }));
+
+            polygonSeries.mapPolygons.template.setAll({
+                tooltipText: "{name}",
+                interactive: true,
+                fill: am5.color(0xbdc3c7),
+                stroke: am5.color(0xffffff),
+                strokeWidth: 1
+            });
+
+            polygonSeries.mapPolygons.template.states.create("hover", { fill: am5.color(0x34a853) });
+
+            polygonSeries.mapPolygons.template.events.on("click", function(ev) {
+                var dataItem = ev.target.dataItem;
+                var stateId = dataItem.get("id");
+                var stateName = dataItem.dataContext.name;
+
+                document.getElementById("map-welcome").style.display = "none";
+                document.getElementById("map-details").style.display = "block";
+                document.getElementById("map-state-name").innerText = stateName;
+
+                if(agriData[stateId]) {
+                    document.getElementById("map-crops-list").innerText = agriData[stateId].crops;
+                    document.getElementById("map-agri-status").innerText = agriData[stateId].status;
+                    document.getElementById("map-top-crop").innerText = agriData[stateId].top;
+                } else {
+                    document.getElementById("map-crops-list").innerText = "Information pending.";
+                    document.getElementById("map-agri-status").innerText = "Data update in progress.";
+                    document.getElementById("map-top-crop").innerText = "N/A";
+                }
+            });
+            chart.set("zoomControl", am5map.ZoomControl.new(root, {}));
+        });
+    }
+
+    // Leaf Scanner Functions
+    let stream = null;
+    async function openCamera() {
+        const container = document.getElementById('camera-container');
+        container.style.display = 'block';
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ video: true });
+            document.getElementById('video').srcObject = stream;
+        } catch (err) {
+            alert("Camera access denied.");
+            container.style.display = 'none';
+        }
+    }
+
+    function closeCamera() {
+        if (stream) stream.getTracks().forEach(track => track.stop());
+        document.getElementById('camera-container').style.display = 'none';
+    }
+
+    async function captureAndPredict() {
+        const video = document.getElementById('video');
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const imageData = canvas.toDataURL('image/jpeg');
+        document.getElementById('prediction-result').innerText = "Analyzing leaf...";
+        try {
+            const res = await fetch("/predict-disease", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ image: imageData })
+            });
+            const data = await res.json();
+            document.getElementById('prediction-result').innerHTML = `
+                <p><strong>Leaf:</strong> ${data.leaf_type}</p>
+                <p><strong>Disease:</strong> ${data.disease}</p>
+            `;
+        } catch (e) { document.getElementById('prediction-result').innerText = "Scan failed."; }
+    }
+
+    function toggleChat() {
+        const win = document.getElementById('chat-window');
+        win.style.display = (win.style.display === 'flex') ? 'none' : 'flex';
+    }
+
+    function initCharts() {
+        wChart = new Chart(document.getElementById('weatherChart'), {
+            type: 'line',
+            data: {
+                labels: ['6AM','9AM','12PM','3PM','6PM','9PM','12AM'],
+                datasets: [{ data:[22,24,28,31,29,25,23], borderColor:'#1a73e8', tension:0.4, fill:true, backgroundColor:'rgba(26,115,232,0.1)', pointRadius:0 }]
+            },
+            options: { plugins:{legend:{display:false}}, scales:{y:{display:false},x:{grid:{display:false}}} }
+        });
+
+        sChart = new Chart(document.getElementById('soilChart'), {
+            type: 'radar',
+            data: {
+                labels: ['N', 'P', 'K', 'pH', 'Moisture'],
+                datasets: [{ data:[82, 55, 70, 65, 80], borderColor:'#34a853', backgroundColor:'rgba(52,168,83,0.1)' }]
+            },
+            options: { plugins:{legend:{display:false}}, scales:{r:{ticks:{display:false}, beginAtZero:true}} }
+        });
+    }
+
+/* --- REFRESH THESE FUNCTIONS IN YOUR SCRIPT SECTION --- */
+
+let chemStream = null;
+
+async function openChemScanner() {
+    const overlay = document.getElementById('chemOverlay');
+    overlay.style.display = 'flex';
+    try {
+        chemStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        document.getElementById('chemVideo').srcObject = chemStream;
+    } catch (err) {
+        alert("Camera access is required to scan labels.");
+        overlay.style.display = 'none';
+    }
+}
+
+function closeChemScanner() {
+    if (chemStream) {
+        chemStream.getTracks().forEach(track => track.stop());
+    }
+    document.getElementById('chemOverlay').style.display = 'none';
+}
+
+async function processChemical(btn) {
+    const acresInput = document.getElementById('farmSize').value;
+    const acres = acresInput ? parseFloat(acresInput) : 1;
+    
+    // UI Loading State
+    const originalText = btn.innerText;
+    btn.innerText = "Analyzing with AI...";
+    btn.disabled = true;
+
+    try {
+        const response = await fetch('/api/analyze-chemical', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ image: "captured_frame_data", acres: acres })
+        });
+        
+        if (!response.ok) throw new Error('Network response was not ok');
+        const data = await response.json();
+        
+        // 1. Force Visibility of Results
+        document.getElementById('chem-placeholder').style.display = 'none';
+        const resultsBox = document.getElementById('chem-results');
+        resultsBox.style.display = 'block';
+        resultsBox.classList.remove('hidden');
+        
+        // 2. Map Data to UI
+        document.getElementById('res-name').innerText = data.name;
+        document.getElementById('res-dosage').innerText = `Total Safe Limit: ${data.total_dosage}`;
+        document.getElementById('res-effects').innerText = data.effects;
+        
+        // 3. Dynamic Coloring
+        const badge = document.getElementById('risk-lvl');
+        badge.innerText = data.risk;
+        badge.style.background = data.color;
+        
+        const mainCard = document.getElementById('chem-status-card');
+        mainCard.style.borderColor = data.color;
+        mainCard.style.borderLeftWidth = "8px"; // Visual emphasis
+        
+        // 4. Alternatives List
+        let altHtml = "<div style='margin-top:10px;'><strong>Safe Alternatives:</strong><br>";
+        data.alternatives.forEach(alt => altHtml += `<span style="color:var(--p-green)">• ${alt}</span> `);
+        altHtml += "</div>";
+        document.getElementById('res-alt').innerHTML = altHtml;
+
+        if(data.avoid) {
+            setTimeout(() => alert("🚨 TOXICITY ALERT: Use of " + data.name + " is restricted. Check the safe alternatives provided."), 300);
+        }
+
+    } catch (error) {
+        console.error("Critical Error:", error);
+        alert("AI Connection Error. Ensure your Flask server is running.");
+    } finally {
+        btn.innerText = originalText;
+        btn.disabled = false;
+        closeChemScanner();
+    }
+}
+    </script>
+<footer>
+    <div class="footer-content">
+        <div class="footer-section">
+            <h3>PLANT IQ</h3>
+            <p>Advanced AI for agriculture. Precision soil analysis and chemical safety monitoring for a sustainable future.</p>
+        </div>
+        
+        <div class="footer-section">
+            <h3>Contact Us</h3>
+            <p><i class="fas fa-phone"></i> +91 80 2839 1234</p>
+            <p><i class="fas fa-envelope"></i> support@plantiq.ai</p>
+            <p><i class="fas fa-map-marker-alt"></i> Peenya, Bengaluru, KA</p>
+        </div>
+
+        <div class="footer-section">
+            <h3>Follow Us</h3>
+            <div class="social-links">
+                <a href="https://instagram.com/plantiq_official"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-facebook"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+            </div>
+        </div>
+    </div>
+    <div style="text-align: center; margin-top: 30px; border-top: 1px solid #333; padding-top: 15px; font-size: 12px; color: #5f6368;">
+        &copy; 2026 PlantIQ Agriculture Technologies. All Rights Reserved.
+    </div>
+</footer>
+
+
+</body>
+</html>

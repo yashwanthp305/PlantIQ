@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Register</title>
+<link rel="stylesheet" href="/static/style.css">
+<script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌱 Farmer Registration</h2>
+
+    <input id="name" placeholder="Farmer Name">
+    <input id="email" placeholder="Email">
+    <input id="password" placeholder="Password" onkeyup="checkPassword()">
+
+    <p id="strength"></p>
+
+    <input id="land" placeholder="Acres of Land">
+    <input id="crops" placeholder="Crops Grown">
+    <input id="plan" placeholder="Future Plan">
+
+    <select id="role">
+        <option value="farmer">Farmer</option>
+        <option value="buyer">Buyer</option>
+    </select>
+
+    <button onclick="register()">Register</button>
+</div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>

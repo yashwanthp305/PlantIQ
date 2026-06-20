@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bharat Agri-Smart Industrial Portal 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --secondary: #2e7d32;
+            --accent: #fb8c00;
+            --finance: #0d47a1;
+            --bg: #f0f4f0;
+            --white: #ffffff;
+            --card-shadow: 0 12px 40px rgba(0,0,0,0.12);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: #222; scroll-behavior: smooth; }
+
+        header {
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?q=80&w=1600');
+            background-size: cover; background-position: center;
+            height: 400px; display: flex; flex-direction: column; justify-content: center;
+            align-items: center; color: white; text-align: center; border-bottom: 10px solid var(--accent);
+        }
+
+        .container { max-width: 1400px; margin: auto; padding: 20px; }
+
+        /* --- AI PREDICTOR HUB --- */
+        .ai-hub {
+            background: var(--white); margin: -100px auto 50px; padding: 45px;
+            border-radius: 30px; box-shadow: var(--card-shadow); border-top: 12px solid var(--primary);
+        }
+        .predictor-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px; }
+        .input-group label { display: block; font-weight: 700; color: var(--primary); margin-bottom: 10px; font-size: 0.9rem; }
+        .input-group select, .input-group input { 
+            width: 100%; padding: 18px; border: 2px solid #e0e0e0; border-radius: 15px; font-size: 1rem;
+        }
+
+        .btn-predict {
+            background: linear-gradient(45deg, var(--primary), #43a047);
+            color: white; border: none; padding: 20px; border-radius: 15px;
+            font-weight: 700; font-size: 1.1rem; cursor: pointer; width: 100%; margin-top: 30px;
+            box-shadow: 0 10px 20px rgba(27, 94, 32, 0.3); transition: 0.3s;
+        }
+        .btn-predict:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(27, 94, 32, 0.4); }
+
+        #predictionResult { display: none; margin-top: 40px; padding: 30px; border-radius: 20px; background: #f9fff9; border: 2px dashed var(--secondary); }
+
+        /* --- TOOL CARDS --- */
+        .section-title { margin: 60px 0 30px; font-size: 2.2rem; color: var(--primary); display: flex; align-items: center; gap: 15px; }
+        .section-title::after { content: ""; height: 4px; flex-grow: 1; background: var(--accent); border-radius: 2px; }
+
+        .tool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 35px; }
+        .tool-card {
+            background: white; border-radius: 25px; overflow: hidden; box-shadow: var(--card-shadow);
+            transition: 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); position: relative; border: 1px solid #eee;
+        }
+        .tool-card:hover { transform: scale(1.03); }
+        .tool-img { width: 100%; height: 240px; object-fit: cover; }
+        .tool-content { padding: 30px; }
+        .tool-badge { position: absolute; top: 20px; left: 20px; background: var(--accent); color: white; padding: 6px 16px; border-radius: 50px; font-weight: 700; font-size: 0.8rem; z-index: 5; }
+
+        .desc-box { background: #f1f8e9; padding: 20px; border-radius: 15px; margin: 20px 0; border-left: 5px solid var(--secondary); }
+        .price-tag { font-size: 1.4rem; font-weight: 800; color: var(--primary); margin: 10px 0; }
+
+        /* --- FINANCE HUB --- */
+        .finance-hub {
+            background: linear-gradient(135deg, #0d47a1, #1976d2); color: white;
+            padding: 60px 40px; border-radius: 35px; margin: 80px 0; position: relative; overflow: hidden;
+        }
+        .loan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 30px; margin-top: 40px; }
+        .loan-card {
+            background: rgba(255,255,255,0.15); backdrop-filter: blur(15px);
+            padding: 40px; border-radius: 25px; border: 1px solid rgba(255,255,255,0.3); transition: 0.3s;
+        }
+        .loan-card:hover { background: rgba(255,255,255,0.25); }
+        .rate { font-size: 2.5rem; font-weight: 900; color: #ffea00; margin: 15px 0; }
+
+        /* --- PORTAL CLOUD --- */
+        .portal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 30px; }
+        .portal-item {
+            background: white; padding: 15px; border-radius: 12px; text-align: center;
+            text-decoration: none; color: var(--primary); font-weight: 700; font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05); transition: 0.3s; border: 1px solid #eee;
+        }
+        .portal-item:hover { background: var(--accent); color: white; transform: translateY(-3px); }
+
+        footer { background: #1a1a1a; color: #999; padding: 60px 20px; text-align: center; margin-top: 100px; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="animate__animated animate__fadeInDown">
+        <h1 style="font-size: 3.5rem; letter-spacing: -1px;">🇮🇳 BHARAT AGRI-SMART</h1>
+        <p style="font-size: 1.2rem; opacity: 0.9;">Empowering Farmers with AI Precision & Financial Strength</p>
+    </div>
+</header>
+
+<div class="container">
+    <section class="ai-hub animate__animated animate__fadeInUp">
+        <h2 style="color: var(--primary); margin-bottom: 25px;">🧠 Smart AI Crop & Machinery Advisor</h2>
+        <div class="predictor-grid">
+            <div class="input-group">
+                <label>Select Your State</label>
+                <select id="userState">
+                    <option value="Karnataka">Karnataka (Sugarcane/Rice/Coffee)</option>
+                    <option value="Punjab">Punjab (Wheat/Paddy/Cotton)</option>
+                    <option value="Maharashtra">Maharashtra (Sugarcane/Cotton/Grapes)</option>
+                    <option value="UP">Uttar Pradesh (Sugarcane/Wheat/Potato)</option>
+                    <option value="Kashmir">J&K (Apples/Saffron/Walnuts)</option>
+                    <option value="TamilNadu">Tamil Nadu (Banana/Rice/Coconut)</option>
+                    <option value="Gujarat">Gujarat (Groundnut/Cotton/Castor)</option>
+                    <option value="Assam">Assam (Tea/Rice/Jute)</option>
+                    <option value="Kerala">Kerala (Spices/Rubber/Coconut)</option>
+                    <option value="Andhra">Andhra Pradesh (Chillies/Tobacco/Rice)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Target Crop Type</label>
+                <select id="userCrop">
+                    <option value="Sugarcane">Sugarcane (High Yield Cash Crop)</option>
+                    <option value="Paddy">Paddy / Rice (Monsoon Cycle)</option>
+                    <option value="Wheat">Wheat (Winter Cycle)</option>
+                    <option value="Cotton">Cotton (Industrial Grade)</option>
+                    <option value="Horticulture">Fruits & High-Value Vegetables</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Farm Size (Acres)</label>
+                <input type="number" id="farmSize" placeholder="Enter acres e.g. 5">
+            </div>
+        </div>
+        <button class="btn-predict" onclick="runAIPrediction()">Generate 2026 Industrial Roadmap</button>
+
+        <div id="predictionResult"></div>
+    </section>
+
+    <h2 class="section-title">🛠️ 2026 Industrial Tool Catalog</h2>
+    <div class="tool-grid" id="toolDisplay"></div>
+
+    <section class="finance-hub">
+        <div style="max-width: 800px;">
+            <h2 style="font-size: 2.5rem;">💰 Kisan Financial Strength</h2>
+            <p style="font-size: 1.1rem; opacity: 0.9;">Access the lowest interest rates in India. We connect you directly to Government-backed subvention schemes.</p>
+        </div>
+        
+        <div class="loan-grid">
+            <div class="loan-card animate__animated animate__fadeInLeft">
+                <h3>Kisan Credit Card (KCC)</h3>
+                <div class="rate">4.0% PA*</div>
+                <p>For seeds, fertilizers & household needs. Up to ₹3 Lakhs collateral-free.</p>
+                <a href="https://www.pmkisan.gov.in/" target="_blank" class="btn-predict" style="background:white; color:var(--finance); margin-top:20px; display:block; text-align:center; text-decoration:none;">Apply Now</a>
+            </div>
+            <div class="loan-card animate__animated animate__fadeInUp">
+                <h3>Machine Term Loan</h3>
+                <div class="rate">8.5% PA</div>
+                <p>Buy tractors & harvesters. Repay over 5-7 years with flexible EMI.</p>
+                <a href="https://www.sbi.co.in/web/agri-rural/agriculture-banking" target="_blank" class="btn-predict" style="background:white; color:var(--finance); margin-top:20px; display:block; text-align:center; text-decoration:none;">SBI Agri-Loan</a>
+            </div>
+            <div class="loan-card animate__animated animate__fadeInRight">
+                <h3>Agri-Infrastructure Fund</h3>
+                <div class="rate">Interest Free*</div>
+                <p>Build cold storage or warehouses. 3% interest subvention for 7 years.</p>
+                <a href="https://agriinfra.dac.gov.in/" target="_blank" class="btn-predict" style="background:white; color:var(--finance); margin-top:20px; display:block; text-align:center; text-decoration:none;">AIF Portal</a>
+            </div>
+        </div>
+    </section>
+
+    <h2 class="section-title">🔗 Official Government Hub</h2>
+    <div class="portal-grid">
+        <a href="https://farmech.dac.gov.in/" target="_blank" class="portal-item">SMAM Machinery Subsidy</a>
+        <a href="https://pmkusum.mnre.gov.in/" target="_blank" class="portal-item">PM-KUSUM Solar Pumps</a>
+        <a href="https://enam.gov.in/" target="_blank" class="portal-item">e-NAM Trading Portal</a>
+        <a href="https://pmfby.gov.in/" target="_blank" class="portal-item">Fasal Bima Insurance</a>
+        <a href="https://agrimachinery.nic.in/" target="_blank" class="portal-item">Direct Benefit Transfer (DBT)</a>
+        <a href="https://pmsuryaghar.gov.in/" target="_blank" class="portal-item">PM Surya Ghar Solar</a>
+    </div>
+</div>
+
+<footer>
+    <p>Bharat Agri-Smart Industrial Hub © 2026</p>
+    <p style="font-size: 0.8rem; margin-top: 10px;">Developed for India's Future: From Kashmir to Kanyakumari</p>
+</footer>
+
+<script>
+// --- MASTER TOOL DATA (Fixed Images) ---
+const toolLibrary = [
+    { 
+        name: "Laser Land Leveler", 
+        price: "₹3,90,000", 
+        subsidy: "50% (SMAM)", 
+        img: "https://images.unsplash.com/photo-1589923188900-85dae523342b?q=80&w=600",
+        why: "Saves 30% water by making soil perfectly flat. Crucial for Sugarcane & Paddy." 
+    },
+    { 
+        name: "AI Agriculture Drone", 
+        price: "₹6,50,000", 
+        subsidy: "80% for Cooperatives", 
+        img: "https://images.unsplash.com/photo-1508614589041-895b88991e3e?q=80&w=600",
+        why: "Covers 10 acres in 15 mins. Direct pesticide spray without human contact." 
+    },
+    { 
+        name: "Automated Sugarcane Harvester", 
+        price: "₹35,00,000", 
+        subsidy: "₹5 Lakhs Flat", 
+        img: "https://images.unsplash.com/photo-1592982537447-6f2a6a0c3c1b?q=80&w=600",
+        why: "Replaces 50 manual laborers. Cuts, cleans, and loads in one go." 
+    },
+    { 
+        name: "Solar Water Pump (5HP)", 
+        price: "₹2,80,000", 
+        subsidy: "90% (KUSUM)", 
+        img: "https://images.unsplash.com/photo-1558449028-b53a39d100fc?q=80&w=600",
+        why: "Zero electricity bills for 25 years. Irrigation works even during power cuts." 
+    },
+    { 
+        name: "Pneumatic Seed Drill", 
+        price: "₹1,80,000", 
+        subsidy: "40% Subsidy", 
+        img: "https://images.unsplash.com/photo-1622383529357-3703c3755498?q=80&w=600",
+        why: "Industrial precision sowing. Every seed is placed at exact depth for 99% growth." 
+    },
+    { 
+        name: "Cotton Picker Machine", 
+        price: "₹15,00,000", 
+        subsidy: "State Specific", 
+        img: "https://images.unsplash.com/photo-1594911771162-7e77d0130082?q=80&w=600",
+        why: "Ensures trash-free cotton. Picks 5 acres per day vs 0.1 acre manual." 
+    }
+];
+
+function loadTools() {
+    const grid = document.getElementById('toolDisplay');
+    grid.innerHTML = toolLibrary.map(t => `
+        <div class="tool-card animate__animated animate__fadeInUp">
+            <div class="tool-badge">${t.subsidy} Available</div>
+            <img src="${t.img}" class="tool-img" onerror="this.src='https://via.placeholder.com/600x400?text=Agri+Tool'">
+            <div class="tool-content">
+                <h3>${t.name}</h3>
+                <div class="price-tag">Price: ${t.price}</div>
+                <div class="desc-box">
+                    <strong>Farmer Benefit:</strong><br>${t.why}
+                </div>
+                <a href="https://farmech.dac.gov.in/" target="_blank" class="btn-predict" style="text-decoration:none; display:block; text-align:center;">Claim Subsidy</a>
+            </div>
+        </div>
+    `).join('');
+}
+
+// --- AI PREDICTION LOGIC (STATE & CROP SENSITIVE) ---
+function runAIPrediction() {
+    const state = document.getElementById('userState').value;
+    const crop = document.getElementById('userCrop').value;
+    const size = document.getElementById('farmSize').value || 1;
+    const res = document.getElementById('predictionResult');
+    
+    res.style.display = "block";
+    let html = `<h3>🌟 Industrial Roadmap for ${state} (${crop})</h3><hr style='margin:15px 0; opacity:0.2;'>`;
+
+    // Sugarcane logic
+    if(crop === "Sugarcane") {
+        html += `
+            <p><b>Step 1:</b> Use <b>Laser Leveler</b>. Manual labor cost: ₹8,000. Machine: ₹2,000. <b>Savings: ₹6k</b>.</p>
+            <p><b>Step 2:</b> Deploy <b>Drip Irrigation</b>. Govt offers 90% subsidy in ${state}.</p>
+            <p><b>Step 3:</b> Harvest via <b>Sugarcane Combine</b>. Industrial speed is 100x faster than manual.</p>
+            <p><b>Predicted Profit:</b> Approx ₹1.2 Lakh per acre with 20% reduced costs.</p>
+        `;
+    } 
+    // Paddy Logic
+    else if(crop === "Paddy") {
+        html += `
+            <p><b>Step 1:</b> <b>Rice Transplanter</b>. Avoid back-breaking manual planting.</p>
+            <p><b>Step 2:</b> Use <b>AI Drone</b> for fertilizer spraying to avoid chemical exposure.</p>
+            <p><b>Subsidy:</b> Check SMAM portal for 50% off on Transplanters.</p>
+        `;
+    }
+    // Apple/Horticulture logic (J&K)
+    else if(state === "Kashmir") {
+        html += `
+            <p><b>Special Note:</b> Use <b>High-Density Plantation</b> tools. Cold storage is vital.</p>
+            <p><b>Tool:</b> Power Tiller & Small Sprayers for mountain slopes.</p>
+            <p><b>Loan:</b> KCC Apple Loan provides ₹1.5 Lakh per Hectare.</p>
+        `;
+    }
+    else {
+        html += `<p>For ${crop} in ${state}, we recommend <b>Multi-crop Harvesters</b> and <b>Solar Pumps</b>. This reduces your monthly electricity bill to ₹0.</p>`;
+    }
+
+    html += `<a href="https://agrimachinery.nic.in/" class="btn-predict" style="margin-top:20px; background:var(--accent); text-decoration:none; display:inline-block; width:auto; padding:10px 30px;">Direct Apply for ${crop} Subsidies</a>`;
+    res.innerHTML = html;
+    window.scrollTo(0, document.getElementById('predictionResult').offsetTop - 50);
+}
+
+window.onload = loadTools;
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+body {
+    font-family: Arial;
+    background: linear-gradient(to right, #4CAF50, #8BC34A);
+    text-align: center;
+}
+
+.container {
+    background: white;
+    width: 300px;
+    margin: 80px auto;
+    padding: 20px;
+    border-radius: 10px;
+    animation: fadeIn 1s;
+}
+
+input, select, button {
+    width: 90%;
+    margin: 10px;
+    padding: 10px;
+}
+
+button {
+    background: green;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+.card {
+    background: white;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+.product {
+    background: white;
+    margin: 20px;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+@keyframes fadeIn {
+    from {opacity:0;}
+    to {opacity:1;}
+}

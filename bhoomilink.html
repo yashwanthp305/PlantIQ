@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BhoomiLink | Owner-Farmer Bridge</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"></script>
+    <style>
+        :root { --primary: #1b5e20; --secondary: #2e7d32; --accent: #ffa000; --bg: #f0f2f5; }
+        body { font-family: 'Poppins', 'Segoe UI', sans-serif; background: var(--bg); margin: 0; color: #333; }
+        
+        /* Language & Header */
+        header { background: var(--primary); color: white; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top:0; z-index: 1000; }
+        .lang-switch { background: rgba(255,255,255,0.2); border: 1px solid white; color: white; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        
+        .main-container { max-width: 1200px; margin: 20px auto; display: grid; grid-template-columns: 420px 1fr; gap: 25px; padding: 0 15px; }
+
+        /* Dynamic Form */
+        .glass-card { background: white; padding: 25px; border-radius: 15px; box-shadow: 0 8px 32px rgba(0,0,0,0.1); border: 1px solid rgba(255,255,255,0.3); height: fit-content; }
+        .form-section h3 { margin-top: 0; color: var(--primary); border-bottom: 2px solid var(--accent); display: inline-block; padding-bottom: 5px; }
+        
+        input, select, textarea { width: 100%; padding: 12px; margin: 8px 0; border: 1.5px solid #ddd; border-radius: 8px; transition: 0.3s; }
+        input:focus { border-color: var(--primary); outline: none; box-shadow: 0 0 8px rgba(27,94,32,0.2); }
+
+        /* Rules & Regulations Box */
+        .rules-box { background: #fffde7; border: 1px solid #fff59d; padding: 15px; border-radius: 8px; font-size: 0.8rem; margin: 15px 0; }
+        .rules-box ul { padding-left: 18px; margin: 5px 0; }
+
+        /* Image Capture */
+        .camera-box { border: 2px dashed #bbb; height: 180px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #f9f9f9; cursor: pointer; overflow: hidden; position: relative; }
+        #previewImg { width: 100%; height: 100%; object-fit: cover; display: none; }
+
+        /* Marketplace */
+        .listing-card { background: white; border-radius: 15px; overflow: hidden; margin-bottom: 20px; display: flex; animation: slideIn 0.5s ease; border: 1px solid #eee; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+        
+        .listing-img { width: 250px; height: 100%; object-fit: cover; min-height: 220px; }
+        .listing-content { padding: 20px; flex: 1; position: relative; }
+        .price-badge { position: absolute; top: 20px; right: 20px; background: var(--accent); padding: 5px 15px; border-radius: 20px; font-weight: bold; }
+        
+        .stars { color: #fbc02d; font-size: 0.9rem; }
+        .btn-action { background: var(--primary); color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: 600; margin-top: 10px; }
+        .btn-action:hover { background: var(--secondary); }
+
+        /* Utility Icons */
+        .util-icon { display: inline-flex; align-items: center; gap: 5px; margin-right: 15px; font-size: 0.85rem; color: #666; }
+        .active-util { color: #2e7d32; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="font-size: 1.5rem; font-weight: bold;"><i class="fas fa-tractor"></i> BhoomiLink</div>
+    <select class="lang-switch" id="langToggle" onchange="switchLanguage()">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+    </select>
+</header>
+
+<div class="main-container">
+    <aside class="glass-card">
+        <div class="form-section">
+            <h3 id="t-uploadTitle">Register Your Land</h3>
+            
+            <label id="t-labelImg">Capture/Upload Land Image</label>
+            <div class="camera-box" onclick="document.getElementById('fileIn').click()">
+                <i class="fas fa-camera fa-3x" id="camIcon"></i>
+                <img id="previewImg">
+            </div>
+            <input type="file" id="fileIn" hidden accept="image/*" onchange="handleImage(this)">
+
+            <input type="text" id="ownerName" placeholder="Owner Full Name (RTC)">
+            <input type="text" id="location" placeholder="Area / Taluk (e.g., Bidadi)">
+            
+            <div style="display: flex; gap: 10px;">
+                <input type="number" id="acres" placeholder="Acres">
+                <input type="number" id="rent" placeholder="Rent/Year (₹)">
+            </div>
+
+            <div style="display:flex; gap: 10px; margin: 10px 0;">
+                <label><input type="checkbox" id="water"> Water</label>
+                <label><input type="checkbox" id="elec"> Electricity</label>
+            </div>
+
+            <select id="dealType">
+                <option value="Full Rental">Direct Cash Rent (ಹಣದ ಬಾಡಿಗೆ)</option>
+                <option value="Patta">Share Cropping (ಪಾಲು ಪದ್ಧತಿ)</option>
+            </select>
+
+            <div class="rules-box">
+                <strong id="t-rulesTitle">⚠️ Rules & Regulations:</strong>
+                <ul id="t-rulesList">
+                    <li>Owner must provide original RTC/Pahani.</li>
+                    <li>Platform is NOT liable for legal disputes.</li>
+                    <li>No illegal construction allowed on land.</li>
+                    <li>Rent must be paid within 5th of every month.</li>
+                </ul>
+                <label style="font-size: 0.75rem;"><input type="checkbox" id="terms"> I agree to self-verify documents.</label>
+            </div>
+
+            <button class="btn-action" style="width: 100%;" onclick="publishListing()" id="t-btnPost">Post Listing</button>
+        </div>
+    </aside>
+
+    <main id="marketplace">
+        <div style="margin-bottom: 15px; font-weight: bold; color: var(--primary);" id="t-feedTitle">Available Lands Near You:</div>
+        </main>
+</div>
+
+<script>
+    // 1. DYNAMIC LANGUAGE DATA
+    const i18n = {
+        en: {
+            uploadTitle: "Register Your Land",
+            labelImg: "Capture/Upload Land Image",
+            rulesTitle: "Rules & Regulations:",
+            rulesList: "<li>Owner must provide original RTC/Pahani.</li><li>Platform is NOT liable for legal disputes.</li><li>No illegal construction allowed.</li>",
+            btnPost: "Post Listing",
+            feedTitle: "Available Lands Near You:",
+            rentTag: "/ year",
+            contact: "Contact Owner"
+        },
+        kn: {
+            uploadTitle: "ನಿಮ್ಮ ಭೂಮಿಯನ್ನು ನೋಂದಾಯಿಸಿ",
+            labelImg: "ಭೂಮಿಯ ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಿ",
+            rulesTitle: "ನಿಯಮಗಳು ಮತ್ತು ನಿಬಂಧನೆಗಳು:",
+            rulesList: "<li>ಮಾಲೀಕರು ಅಸಲಿ RTC/ಪಹಣಿ ನೀಡಬೇಕು.</li><li>ಕಾನೂನು ವಿವಾದಗಳಿಗೆ ವೇದಿಕೆ ಜವಾಬ್ದಾರರಲ್ಲ.</li><li>ಅಕ್ರಮ ಕಟ್ಟಡ ನಿರ್ಮಾಣಕ್ಕೆ ಅವಕಾಶವಿಲ್ಲ.</li>",
+            btnPost: "ನೋಂದಾಯಿಸಿ",
+            feedTitle: "ನಿಮ್ಮ ಹತ್ತಿರವಿರುವ ಲಭ್ಯವಿರುವ ಭೂಮಿಗಳು:",
+            rentTag: "/ ವರ್ಷ",
+            contact: "ಮಾಲೀಕರನ್ನು ಸಂಪರ್ಕಿಸಿ"
+        }
+    };
+
+    let currentLang = 'en';
+
+    function switchLanguage() {
+        currentLang = document.getElementById('langToggle').value;
+        const data = i18n[currentLang];
+        
+        document.getElementById('t-uploadTitle').innerText = data.uploadTitle;
+        document.getElementById('t-labelImg').innerText = data.labelImg;
+        document.getElementById('t-rulesTitle').innerText = data.rulesTitle;
+        document.getElementById('t-rulesList').innerHTML = data.rulesList;
+        document.getElementById('t-btnPost').innerText = data.btnPost;
+        document.getElementById('t-feedTitle').innerText = data.feedTitle;
+    }
+
+    // 2. IMAGE HANDLING
+    function handleImage(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const preview = document.getElementById('previewImg');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                document.getElementById('camIcon').style.display = 'none';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    // 3. CORE DYNAMIC LOGIC
+    function publishListing() {
+        const name = document.getElementById('ownerName').value;
+        const loc = document.getElementById('location').value;
+        const acres = document.getElementById('acres').value;
+        const rent = document.getElementById('rent').value;
+        const agree = document.getElementById('terms').checked;
+        const img = document.getElementById('previewImg').src;
+
+        if (!name || !loc || !acres || !rent || !agree) {
+            alert("Please fill all details and accept the verification rules.");
+            return;
+        }
+
+        const marketplace = document.getElementById('marketplace');
+        const card = document.createElement('div');
+        card.className = "listing-card";
+
+        const water = document.getElementById('water').checked ? 'active-util' : '';
+        const elec = document.getElementById('elec').checked ? 'active-util' : '';
+
+        card.innerHTML = `
+            <img src="${img}" class="listing-img" onerror="this.src='https://via.placeholder.com/250x220?text=Agri+Land'">
+            <div class="listing-content">
+                <div class="price-badge">₹ ${rent}</div>
+                <h3 style="margin:0 0 5px 0;">${acres} Acres in ${loc}</h3>
+                <p style="margin:0; font-size: 0.9rem; color: #555;"><i class="fas fa-user"></i> Owner: ${name}</p>
+                
+                <div class="stars" style="margin: 10px 0;">
+                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="far fa-star"></i>
+                    <span style="color:#666; font-size:0.7rem;">(No reviews yet)</span>
+                </div>
+
+                <div style="margin-top:15px;">
+                    <span class="util-icon ${water}"><i class="fas fa-tint"></i> Water</span>
+                    <span class="util-icon ${elec}"><i class="fas fa-bolt"></i> Electricity</span>
+                </div>
+
+                <button class="btn-action">${i18n[currentLang].contact}</button>
+            </div>
+        `;
+
+        marketplace.prepend(card);
+        
+        // Reset Form
+        document.getElementById('ownerName').value = "";
+        document.getElementById('previewImg').style.display = 'none';
+        document.getElementById('camIcon').style.display = 'block';
+        alert("Land listed successfully! ಭೂಮಿಯನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.");
+    }
+</script>
+
+</body>
+</html>

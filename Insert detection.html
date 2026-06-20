@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analysis - Pest Detection System</title>
+
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-dark: #1b5e20;
+            --accent: #81c784;
+            --bg: #f0f4f1;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            margin: 0;
+            padding: 20px;
+            color: #333;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 40px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin: 0;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .home-link {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 600;
+            transition: 0.3s;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: #e8f5e9;
+        }
+
+        .home-link:hover { background: var(--accent); color: white; }
+
+        /* Form Styling */
+        .grid-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            text-align: left;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #444;
+            font-size: 14px;
+        }
+
+        select, input[type="number"], input[type="file"] {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(46, 125, 50, 0.2);
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        /* Upload Area Styling */
+        .upload-box {
+            border: 2px dashed var(--accent);
+            padding: 20px;
+            border-radius: 15px;
+            background: #f9fdf9;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .upload-box:hover { background: #f1f8f1; border-color: var(--primary); }
+
+        button {
+            grid-column: 1 / -1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(46, 125, 50, 0.3);
+        }
+
+        button:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 125, 50, 0.4);
+        }
+
+        /* Results Styling */
+        .result-card {
+            margin-top: 40px;
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        .advisory-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            color: #0d47a1;
+            line-height: 1.6;
+        }
+
+        .detected-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 13px;
+            color: #666;
+            padding-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-flex">
+        <h1>🌾 Pest Intelligence Portal</h1>
+        <a href="/" class="home-link">🏠 Dashboard</a>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="grid-form">
+        <div class="form-group">
+            <label>Crop Variety</label>
+            <select name="crop" required>
+                <option value="">-- Select --</option>
+                <option value="Rice">Rice</option>
+                <option value="Wheat">Wheat</option>
+                <option value="Tomato">Tomato</option>
+                <option value="Cotton">Cotton</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Soil Type</label>
+            <select name="soil" required>
+                <option value="">-- Select --</option>
+                <option value="Clay">Clay</option>
+                <option value="Sandy">Sandy</option>
+                <option value="Loamy">Loamy</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Temperature (°C)</label>
+            <input type="number" name="temperature" placeholder="e.g. 28" required>
+        </div>
+
+        <div class="form-group">
+            <label>Humidity (%)</label>
+            <input type="number" name="humidity" placeholder="e.g. 65" required>
+        </div>
+
+        <div class="form-group full-width">
+            <label>Rainfall (mm)</label>
+            <input type="number" name="rainfall" placeholder="Annual average" required>
+        </div>
+
+        <div class="form-group full-width">
+            <label>Target Specimen Image</label>
+            <div class="upload-box">
+                <input type="file" name="image" id="imageInput" accept="image/*" capture="environment" required>
+                <img id="preview" style="max-width:300px;margin-top:10px;">
+                <p style="margin: 5px 0; font-size: 12px; color: #666;">PNG, JPG or JPEG up to 10MB</p>
+            </div>
+        </div>
+
+        <button type="submit" onclick="showLoader()">🚀 Run Diagnostic Analysis</button>
+        <div id="loader" style="display:none; margin-top:15px;">
+            <p>🔍 AI is analyzing the pest image...</p>
+        </div>
+    </form>
+
+    {% if image_url %}
+    <div class="result-card">
+        <img src="{{ image_url }}" alt="Uploaded Image" class="detected-image">
+       
+        <div class="stats-grid">
+            <div class="stat-item">
+                <label>Detected Species</label>
+                <div style="font-size: 18px; font-weight: bold; color: var(--primary);">🐛 {{ result }}</div>
+            </div>
+            <div class="stat-item">
+                <label>AI Confidence</label>
+                <div style="margin-top:10px;">
+                    <div style="background:#ddd; border-radius:10px; width:100%; height:20px;">
+                        <div style="
+                            width:{{ confidence }}%;
+                            background:#4CAF50;
+                            height:20px;
+                            border-radius:10px;
+                            text-align:center;
+                            color:white;
+                            font-size:12px;">
+                            {{ confidence }}%
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="stat-item">
+                <label>Risk Level</label>
+                <div><span class="risk-badge" style="background: #ffebee; color: #c62828;">{{ overall_risk }}</span></div>
+            </div>
+        </div>
+
+        <div class="advisory-box">
+            <h3 style="margin-top:0;">🧠 Intelligent Advisory</h3>
+            <div style="white-space: pre-line;">{{ dynamic_advice }}</div>
+        </div>
+
+        <div class="stat-item" style="border-left-color: #ff9800; background: #fffde7;">
+            <label>🧪 Recommended Action Plan</label>
+            <p style="margin: 10px 0; font-weight: 500;">{{ solution }}</p>
+        </div>
+    </div>
+    {% endif %}
+    {% if result %}
+        <h3>Detection Result</h3>
+
+        <p><strong>Pest:</strong> {{ result }}</p>
+        <p><strong>Confidence:</strong> {{ confidence }}%</p>
+       
+        {% if result == "Unknown" %}
+            <p style="color:red; font-weight:bold;">
+                ⚠ Unable to confidently detect pest.
+            </p>
+        {% endif %}
+        <a href="/download_report" class="btn">
+            📄 Download Detection Report
+        </a>
+
+    {% endif %}
+
+
+    <footer>
+        &copy; 2026 ML-Driven Pest Control System • Precision Agriculture Project
+    </footer>
+</div>
+<script>
+    document.getElementById("imageInput").onchange = function(event){
+        const file = event.target.files[0];
+        const reader = new FileReader();
+
+        reader.onload = function(){
+            document.getElementById("preview").src = reader.result;
+        };
+
+        reader.readAsDataURL(file);
+    };
+
+
+function showLoader(){
+    document.getElementById("loader").style.display="block";
+}
+</script>
+</body>
+</html>

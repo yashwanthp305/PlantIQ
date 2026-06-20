@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kisan-Pro AI Ultra | Global Dairy Standard v12.0</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Orbitron:wght@400;700&family=Quicksand:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --gold: #f1c40f;
+            --leaf: #2ecc71;
+            --sky: #3498db;
+            --danger: #e74c3c;
+            --soil: #795548;
+            --milk: #ffffff;
+            --dark: #010c08;
+            --glass: rgba(255, 255, 255, 0.08);
+            --neon-glow: 0 0 15px rgba(241, 196, 15, 0.3);
+        }
+
+        * { box-sizing: border-box; scroll-behavior: smooth; transition: all 0.3s ease; }
+
+        body {
+            margin: 0;
+            background: var(--dark);
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(46, 204, 113, 0.1) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(52, 152, 219, 0.1) 0%, transparent 40%);
+            color: #e0e0e0;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* --- High-End Animations --- */
+        @keyframes slideIn { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse-gold { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+        /* --- Header Logic --- */
+        header {
+            padding: 50px 20px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.9);
+            border-bottom: 5px solid var(--gold);
+            backdrop-filter: blur(25px);
+            position: sticky; top: 0; z-index: 10000;
+        }
+
+        header h1 {
+            font-family: 'Syncopate', sans-serif;
+            font-size: clamp(1.5rem, 5vw, 3.5rem);
+            margin: 0;
+            letter-spacing: 12px;
+            background: linear-gradient(90deg, var(--gold), var(--milk), var(--leaf));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: var(--neon-glow);
+        }
+
+        .container { width: 96%; max-width: 1850px; margin: 40px auto; }
+        
+        /* --- Grid Layout --- */
+        .layout-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 25px; }
+
+        /* --- Industrial Card Design --- */
+        .card {
+            background: var(--glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 40px;
+            padding: 40px;
+            backdrop-filter: blur(30px);
+            animation: slideIn 0.8s ease forwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover { border-color: var(--gold); background: rgba(255,255,255,0.12); box-shadow: 0 20px 40px rgba(0,0,0,0.4); }
+
+        h2 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--gold);
+            font-size: 1.4rem;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+            padding-bottom: 15px;
+        }
+
+        /* --- Section 1: Emergency & GPS --- */
+        .medical-center { grid-column: span 4; border-left: 8px solid var(--danger); }
+        .gps-stat { background: #000; padding: 20px; border-radius: 25px; border: 1px dashed var(--sky); margin: 20px 0; text-align: center; }
+
+        /* --- Section 2: Breed Encyclopedia --- */
+        .breed-center { grid-column: span 8; }
+        .breed-flex { display: flex; gap: 20px; overflow-x: auto; padding-bottom: 20px; }
+        .breed-card { min-width: 300px; background: rgba(0,0,0,0.4); border-radius: 30px; border: 1px solid transparent; }
+        .breed-card img { width: 100%; height: 200px; object-fit: cover; border-radius: 30px 30px 0 0; }
+        .breed-content { padding: 20px; }
+
+        /* --- Section 3: Milk Ledger & Selling --- */
+        .production-center { grid-column: span 8; }
+        .input-row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 12px; }
+        th { text-align: left; padding: 15px; color: var(--gold); text-transform: uppercase; font-size: 0.8rem; }
+        td { padding: 20px; background: rgba(255,255,255,0.04); border-top: 1px solid rgba(255,255,255,0.05); }
+        tr td:first-child { border-radius: 20px 0 0 20px; }
+        tr td:last-child { border-radius: 0 20px 20px 0; }
+
+        /* --- Section 4: Bio-Gold Cow Dung Lab --- */
+        .dung-center { grid-column: span 4; background: linear-gradient(145deg, #3d2b1f, #1a110a); border-left: 8px solid var(--leaf); }
+        .biogold-calc { margin-top: 20px; }
+        .big-stat { font-family: 'Orbitron'; font-size: 3.5rem; color: var(--leaf); margin: 10px 0; }
+
+        /* --- Section 5: Milk By-Products Hub --- */
+        .byproduct-center { grid-column: span 12; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+        .product-card { background: var(--glass); border-radius: 35px; padding: 30px; text-align: center; border: 1px solid rgba(255,255,255,0.1); }
+        .product-card:hover { border-color: var(--sky); transform: translateY(-5px); }
+
+        /* --- Section 6: Marketplace Selling Hub --- */
+        .market-center { grid-column: span 12; background: rgba(46, 204, 113, 0.05); border: 2px solid var(--leaf); }
+        .market-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px; margin-top: 20px; }
+        .market-action { background: rgba(0,0,0,0.3); padding: 30px; border-radius: 35px; text-align: center; border: 1px solid var(--leaf); }
+
+        /* --- Utility Classes --- */
+        input, select, textarea {
+            width: 100%; padding: 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.2);
+            background: #000; color: #fff; font-size: 1rem; outline: none;
+        }
+        input:focus { border-color: var(--gold); }
+
+        .btn {
+            width: 100%; padding: 20px; border-radius: 20px; border: none; font-weight: 800;
+            text-transform: uppercase; cursor: pointer; font-family: 'Orbitron'; letter-spacing: 2px;
+        }
+        .btn-gold { background: var(--gold); color: #000; }
+        .btn-blue { background: var(--sky); color: #fff; }
+        .btn-red { background: var(--danger); color: #fff; }
+        .btn-green { background: var(--leaf); color: #fff; }
+
+        .tag { background: var(--gold); color: #000; padding: 5px 12px; border-radius: 8px; font-size: 0.7rem; font-weight: 800; }
+
+        @media (max-width: 1100px) {
+            .medical-center, .breed-center, .production-center, .dung-center { grid-column: span 12; }
+            .byproduct-center { grid-template-columns: 1fr 1fr; }
+            .market-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>KISAN-PRO AI SUPREME</h1>
+    <p style="letter-spacing: 5px; font-weight: 300;">INDUSTRIAL FARMING & DAIRY ERP SYSTEM</p>
+</header>
+
+<div class="container">
+    <div class="layout-grid">
+
+        <div class="card medical-center">
+            <h2><i class="fa-solid fa-user-nurse"></i> Medical & GPS Hub</h2>
+            <div class="gps-stat">
+                <i class="fa-solid fa-satellite" style="font-size: 2rem; color: var(--sky);"></i>
+                <p id="farmLoc">Status: Offline (Fetch GPS)</p>
+            </div>
+            <button class="btn btn-blue" onclick="getFarmGPS()"><i class="fa-solid fa-location-arrow"></i> DETECT FARM GPS</button>
+            
+            <div style="margin-top: 30px;">
+                <label>AI Cow Symptom Checker:</label>
+                <textarea id="symptomBox" placeholder="Describe symptoms: e.g. Cow is shivering, not eating fodder..."></textarea>
+                <button class="btn btn-gold" style="margin-top:10px;" onclick="checkSymptom()">AI DIAGNOSIS</button>
+            </div>
+
+            <div id="vetNear" style="margin-top: 25px;">
+                <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:20px; display:flex; justify-content:space-between; align-items:center;">
+                    <span><b>Regional Vet Hospital</b><br><small>2.8 KM | Open Now</small></span>
+                    <button class="btn btn-blue" style="width:50px; padding:10px;" onclick="window.open('tel:1962')"><i class="fa-solid fa-phone"></i></button>
+                </div>
+            </div>
+            <button class="btn btn-red" style="margin-top:20px; animation: pulse-gold 2s infinite;" onclick="window.open('tel:1962')">
+                EMERGENCY VET DIAL: 1962
+            </button>
+        </div>
+
+        <div class="card breed-center">
+            <h2><i class="fa-solid fa-crown"></i> High Yielding Indian Breeds</h2>
+            <div class="breed-flex">
+                <div class="breed-card">
+                    <img src="https://images.unsplash.com/photo-1570042225831-d98fa7577f1e?w=800">
+                    <div class="breed-content">
+                        <span class="tag">GOLD CATEGORY</span>
+                        <h3>GIR COW</h3>
+                        <p><small>Yield: 25L/Day | A2 Beta-Casein Protein | High Fat Content.</small></p>
+                    </div>
+                </div>
+                <div class="breed-card">
+                    <img src="https://images.unsplash.com/photo-1546445317-29f4545e9d53?w=800">
+                    <div class="breed-content">
+                        <span class="tag">TOP PRODUCER</span>
+                        <h3>SAHIWAL</h3>
+                        <p><small>Yield: 28L/Day | Highest milk-to-fodder ratio in Asia.</small></p>
+                    </div>
+                </div>
+                <div class="breed-card">
+                    <img src="https://images.unsplash.com/photo-1500595046743-cd271d694d30?w=800">
+                    <div class="breed-content">
+                        <span class="tag">HARDY BREED</span>
+                        <h3>RED SINDHI</h3>
+                        <p><small>Yield: 22L/Day | Famous for surviving extreme droughts.</small></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card market-center">
+            <h2><i class="fa-solid fa-shop"></i> Farm-to-Market Selling Hub</h2>
+            <div class="market-grid">
+                <div class="market-action">
+                    <i class="fa-solid fa-bottle-water" style="font-size:3rem; color:var(--sky);"></i>
+                    <h3>Sell Fresh Milk</h3>
+                    <p>Current Market Rate: <b>₹ 74/L</b></p>
+                    <input type="number" id="sellMilk" placeholder="Liters to Sell">
+                    <button class="btn btn-green mt-10" onclick="marketConfirm('Milk')">SEND TO DAIRY</button>
+                </div>
+                <div class="market-action">
+                    <i class="fa-solid fa-truck-pickup" style="font-size:3rem; color:var(--soil);"></i>
+                    <h3>Sell Cow Dung</h3>
+                    <p>Price: <b>₹ 500/Trolley</b></p>
+                    <input type="number" id="sellDung" placeholder="Trolleys">
+                    <button class="btn btn-green mt-10" onclick="marketConfirm('Dung')">SEND TO LANDOWNER</button>
+                </div>
+                <div class="market-action">
+                    <i class="fa-solid fa-jug-detergent" style="font-size:3rem; color:var(--gold);"></i>
+                    <h3>Sell A2 Ghee</h3>
+                    <p>Price: <b>₹ 1,800/KG</b></p>
+                    <input type="number" id="sellGhee" placeholder="KG Amount">
+                    <button class="btn btn-green mt-10" onclick="marketConfirm('Ghee')">LIST ON MARKET</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="card production-center">
+            <h2><i class="fa-solid fa-calculator"></i> Production Ledger (Morning/Evening)</h2>
+            <div class="input-row">
+                <select id="cowSelect">
+                    <option>Nandini (Gir)</option>
+                    <option>Gauri (Sahiwal)</option>
+                    <option>Lakshmi (Sindhi)</option>
+                </select>
+                <input type="number" id="mornQty" placeholder="Morning (L)">
+                <input type="number" id="evenQty" placeholder="Evening (L)">
+                <input type="number" id="fatQty" placeholder="Fat %">
+            </div>
+            <button class="btn btn-gold" onclick="recordMilkData()">SAVE DAILY RECORD</button>
+
+            <div style="overflow-x: auto; margin-top:30px;">
+                <table id="milkTable">
+                    <thead>
+                        <tr>
+                            <th>Cow Name</th>
+                            <th>Morning</th>
+                            <th>Evening</th>
+                            <th>Total L</th>
+                            <th>Fat %</th>
+                            <th>Earned (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="milkBody">
+                        <tr>
+                            <td>Nandini (Gir)</td>
+                            <td>12.5 L</td>
+                            <td>10.0 L</td>
+                            <td>22.5 L</td>
+                            <td>5.1%</td>
+                            <td>₹ 1,665</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card dung-center">
+            <h2><i class="fa-solid fa-leaf"></i> Cow Dung Bio-Gold Lab</h2>
+            <p>Cow dung is "Bio-Gold". It contains 300 Crore microbes per gram to revive dead land.</p>
+            <div class="biogold-calc">
+                <label>Number of Cattle in Shed:</label>
+                <input type="number" id="numCows" value="5" oninput="calcDung()">
+                
+                <div class="big-stat"><span id="dungStat">60</span><small style="font-size:1.5rem; color:#fff;"> KG/Day</small></div>
+                
+                <div style="background:rgba(255,255,255,0.08); padding:20px; border-radius:25px; border-left:5px solid var(--leaf);">
+                    <b>Natural Agriculture Value:</b><br>
+                    <p style="font-size:0.9rem;">
+                        This output can create <b>1,200 Liters</b> of Jeevamrut monthly. 
+                        It replaces Urea and DAP for <b>3 Acres</b> of land, making it 100% organic.
+                    </p>
+                </div>
+            </div>
+            <button class="btn btn-green" style="margin-top:20px;" onclick="showRecipe()">SHOW JEEVAMRUT RECIPE</button>
+        </div>
+
+        <div class="card byproduct-center">
+            <div class="product-card">
+                <i class="fa-solid fa-cheese" style="font-size:2rem; color:var(--gold);"></i>
+                <h3>Paneer / Chenna</h3>
+                <p><small>10L Milk = 1.8kg Paneer</small></p>
+            </div>
+            <div class="product-card">
+                <i class="fa-solid fa-bowl-food" style="font-size:2rem; color:var(--milk);"></i>
+                <h3>Curd / Dahi</h3>
+                <p><small>10L Milk = 9.5kg Curd</small></p>
+            </div>
+            <div class="product-card">
+                <i class="fa-solid fa-jar" style="font-size:2rem; color:var(--gold);"></i>
+                <h3>Desi Ghee</h3>
+                <p><small>25L Milk = 1kg Ghee</small></p>
+            </div>
+            <div class="product-card">
+                <i class="fa-solid fa-ice-cream" style="font-size:2rem; color:var(--sky);"></i>
+                <h3>Butter / Loni</h3>
+                <p><small>Rich A2 Cow Butter</small></p>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    let globalEarnings = 1665;
+
+    // 1. GPS LOGIC
+    function getFarmGPS() {
+        const display = document.getElementById('farmLoc');
+        display.innerText = "Connecting to Satellite...";
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((p) => {
+                display.innerHTML = `📍 Farm: ${p.coords.latitude.toFixed(4)}N | ${p.coords.longitude.toFixed(4)}E`;
+                display.parentElement.style.borderColor = "var(--leaf)";
+            }, () => {
+                display.innerText = "GPS Error: Enable Location";
+            });
+        }
+    }
+
+    // 2. MEDICAL AI LOGIC
+    function checkSymptom() {
+        const symptoms = document.getElementById('symptomBox').value.toLowerCase();
+        if(!symptoms) return alert("Please describe the issue first.");
+        
+        if(symptoms.includes("fever") || symptoms.includes("not eating")) {
+            alert("⚠️ URGENT: Symptoms suggest Foot and Mouth Disease or Infection. Isolate the animal and call the Vet immediately.");
+        } else if(symptoms.includes("udder") || symptoms.includes("milk color")) {
+            alert("⚠️ MASTSITIS ALERT: Clean the udder with potassium permanganate. Do not mix this milk with other cows.");
+        } else {
+            alert("Health alert logged. Monitor temperature for 12 hours.");
+        }
+    }
+
+    // 3. PRODUCTION LEDGER LOGIC
+    function recordMilkData() {
+        const cow = document.getElementById('cowSelect').value;
+        const morn = parseFloat(document.getElementById('mornQty').value) || 0;
+        const even = parseFloat(document.getElementById('evenQty').value) || 0;
+        const fat = parseFloat(document.getElementById('fatQty').value) || 0;
+
+        if(morn + even === 0) return alert("Enter production quantity!");
+
+        const total = morn + even;
+        const earn = total * (fat * 14.5); // Industrial fat-to-price ratio
+
+        const table = document.getElementById('milkBody');
+        const row = document.createElement('tr');
+        row.style.animation = "slideIn 0.5s ease forwards";
+        row.innerHTML = `
+            <td>${cow.split(' ')[0]}</td>
+            <td>${morn} L</td>
+            <td>${even} L</td>
+            <td>${total} L</td>
+            <td>${fat}%</td>
+            <td>₹ ${earn.toFixed(0)}</td>
+        `;
+        table.prepend(row);
+        alert("Daily Production Recorded!");
+    }
+
+    // 4. MARKET CONFIRMATION
+    function marketConfirm(item) {
+        const qty = document.getElementById('sell'+item).value;
+        if(!qty) return alert("Enter quantity to sell!");
+        alert(`MARKET ORDER PLACED: Your ${qty} ${item} has been listed for sale in the local Karnataka Dairy Federation.`);
+    }
+
+    // 5. DUNG CALCULATION
+    function calcDung() {
+        const cows = document.getElementById('numCows').value;
+        document.getElementById('dungStat').innerText = cows * 12;
+    }
+
+    function showRecipe() {
+        alert("JEEVAMRUT RECIPE:\n1. 10kg Fresh Cow Dung\n2. 10L Cow Urine\n3. 1kg Jaggery\n4. 1kg Besan\nMix in 200L Water. Stir twice daily. Ready in 7 days.");
+    }
+
+    // Init
+    calcDung();
+</script>
+
+</body>
+</html>

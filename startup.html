@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlantIQ | The 2026 Agri-Revolution Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;500;800&family=Syne:wght@400;800&family=Noto+Sans+Kannada:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --neon: #10b981;
+            --lime: #a3e635;
+            --bg: #020617;
+            --glass: rgba(255, 255, 255, 0.03);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', 'Noto Sans Kannada', 'Noto Sans Devanagari', sans-serif;
+            background-color: var(--bg);
+            color: #f8fafc;
+            scroll-behavior: smooth;
+            overflow-x: hidden;
+        }
+        .syne { font-family: 'Syne', sans-serif; }
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .glass-card:hover {
+            border-color: var(--lime);
+            box-shadow: 0 0 60px rgba(16, 185, 129, 0.15);
+            transform: translateY(-8px);
+        }
+        .text-gradient {
+            background: linear-gradient(to right, #10b981, #a3e635);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .bg-gradient-cyber {
+            background: linear-gradient(135deg, #10b981 0%, #a3e635 100%);
+        }
+        /* Animated Orbs */
+        .glow-orb {
+            position: fixed; width: 700px; height: 700px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.12) 0%, transparent 70%);
+            z-index: -1; filter: blur(100px); animation: move 25s infinite alternate;
+        }
+        @keyframes move {
+            from { transform: translate(-15%, -15%); }
+            to { transform: translate(25%, 25%); }
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.05);
+            padding: 8px 16px;
+            border-radius: 12px;
+            font-size: 11px;
+            font-weight: 800;
+            border: 1px solid rgba(255,255,255,0.1);
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .lang-btn.active {
+            background: var(--neon);
+            color: #000;
+            border-color: var(--neon);
+        }
+        .drawer-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(10px); z-index: 200; display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-orb"></div>
+    <div class="glow-orb" style="bottom:0; right:0; background: radial-gradient(circle, rgba(163, 230, 53, 0.08) 0%, transparent 70%);"></div>
+
+    <nav class="fixed top-0 w-full z-[150] glass-card px-8 py-4 flex justify-between items-center border-b border-white/5">
+        <div class="flex items-center gap-4">
+            <div class="w-10 h-10 bg-gradient-cyber rounded-xl flex items-center justify-center text-black font-black">PIQ</div>
+            <span class="text-2xl font-black syne tracking-tighter uppercase" id="nav-logo">PlantIQ</span>
+        </div>
+        
+        <div class="flex gap-2">
+            <button class="lang-btn active" onclick="setLanguage('en')">EN</button>
+            <button class="lang-btn" onclick="setLanguage('kn')">ಕನ್ನಡ</button>
+            <button class="lang-btn" onclick="setLanguage('hi')">हिंदी</button>
+        </div>
+    </nav>
+
+    <header class="min-h-screen flex items-center justify-center text-center px-6 pt-24">
+        <div class="max-w-5xl">
+            <div class="inline-block px-4 py-1 rounded-full border border-emerald-500/20 bg-emerald-500/5 mb-8 animate__animated animate__fadeInDown">
+                <span class="text-[10px] font-black tracking-[0.4em] text-emerald-400 uppercase" id="hero-tagline">2026 Agri-Innovation Movement</span>
+            </div>
+            <h1 class="text-6xl md:text-[120px] font-black syne leading-[0.9] tracking-tighter mb-8 animate__animated animate__fadeIn">
+                <span id="hero-title-main">FARMING IS</span> <br> <span class="text-gradient" id="hero-title-sub">THE NEW TECH.</span>
+            </h1>
+            <p class="text-gray-400 max-w-3xl mx-auto text-xl mb-12" id="hero-desc">
+                Traditional farming interest is dropping. We are rebranding agriculture as high-margin technology startups. Don't just grow crops; build ecosystems.
+            </p>
+            <div class="flex flex-wrap justify-center gap-6">
+                <button onclick="document.getElementById('startup-grid').scrollIntoView()" class="bg-gradient-cyber text-black px-12 py-5 rounded-2xl font-black text-xs uppercase tracking-widest hover:scale-105 transition-all shadow-xl shadow-emerald-500/20" id="btn-explore">Explore Ideas</button>
+                <button onclick="document.getElementById('statistics').scrollIntoView()" class="glass-card px-12 py-5 rounded-2xl font-black text-xs uppercase border-white/10" id="btn-stats">View Statistics</button>
+            </div>
+        </div>
+    </header>
+
+    <section id="statistics" class="py-32 container mx-auto px-6 border-y border-white/5">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+            <div class="glass-card p-12 rounded-[50px] relative overflow-hidden">
+                <div class="absolute -top-10 -right-10 w-40 h-40 bg-red-500/10 blur-[60px]"></div>
+                <h2 class="text-4xl font-black syne mb-8" id="stats-title">The <span class="text-red-500">Critical</span> Data</h2>
+                
+                <div class="space-y-10">
+                    <div>
+                        <div class="flex justify-between mb-4">
+                            <span class="text-xs font-bold text-gray-500 uppercase" id="label-youth">Youth Interest in Farming</span>
+                            <span class="text-red-400 font-black">1.4%</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/5 rounded-full overflow-hidden">
+                            <div class="h-full bg-red-500 w-[1.4%] animate-pulse"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between mb-4">
+                            <span class="text-xs font-bold text-gray-500 uppercase" id="label-potential">Agri-Tech Market Gap</span>
+                            <span class="text-emerald-400 font-black">98.6% Vacant</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/5 rounded-full">
+                            <div class="h-full bg-emerald-500 w-[98.6%]"></div>
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-12 text-gray-400 text-sm leading-relaxed border-l-2 border-emerald-500 pl-6" id="stats-info">
+                    Historical data shows farming is seen as "labor." PlantIQ redefines it as "Strategy." With India's population rising, the food supply chain is the most profitable business of the century.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-2 gap-6">
+                <div class="glass-card p-8 rounded-[40px] text-center">
+                    <h3 class="text-4xl font-black text-emerald-400">₹80T</h3>
+                    <p class="text-[10px] text-gray-500 uppercase mt-2 font-bold tracking-widest" id="val-market">Market Value</p>
+                </div>
+                <div class="glass-card p-8 rounded-[40px] text-center border-lime-500/10">
+                    <h3 class="text-4xl font-black text-lime-400">2026</h3>
+                    <p class="text-[10px] text-gray-500 uppercase mt-2 font-bold tracking-widest" id="val-launch">Revolution Year</p>
+                </div>
+                <div class="col-span-2 glass-card p-2 rounded-[40px] overflow-hidden group">
+                    <img src="https://images.unsplash.com/photo-1592982537447-7440770cbfc9?auto=format&fit=crop&w=1000&q=80" class="w-full h-64 object-cover rounded-[38px] group-hover:scale-105 transition duration-700">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="startup-grid" class="py-32 container mx-auto px-6">
+        <div class="flex flex-col md:flex-row justify-between items-end mb-20 gap-8">
+            <div>
+                <h2 class="text-5xl font-black syne mb-4" id="grid-title">Startup <span class="text-gradient">Blueprints</span></h2>
+                <p class="text-gray-400" id="grid-desc">Click any blueprint to see how to start and what technology to use.</p>
+            </div>
+        </div>
+
+        <div id="blueprints-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            </div>
+    </section>
+
+    <section class="py-32 container mx-auto px-6">
+        <div class="glass-card rounded-[60px] p-20 border-emerald-500/20 relative overflow-hidden">
+            <h2 class="text-4xl font-black syne mb-8" id="gov-title">Government <span class="text-emerald-400">Accelerator</span></h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <a href="https://udyamregistration.gov.in/" target="_blank" class="p-8 glass-card rounded-[40px] hover:border-emerald-500 group">
+                    <h4 class="font-bold mb-4 group-hover:text-emerald-400" id="gov-msme">MSME Udyam</h4>
+                    <p class="text-xs text-gray-500" id="msme-desc">Registration required for loans and government subsidies.</p>
+                </a>
+                <a href="https://www.startupindia.gov.in/" target="_blank" class="p-8 glass-card rounded-[40px] hover:border-lime-400 group">
+                    <h4 class="font-bold mb-4 group-hover:text-lime-400" id="gov-si">Startup India</h4>
+                    <p class="text-xs text-gray-500" id="si-desc">Get your DIPP certificate for tax-free growth.</p>
+                </a>
+                <a href="https://mudra.org.in/" target="_blank" class="p-8 glass-card rounded-[40px] hover:border-emerald-500 group">
+                    <h4 class="font-bold mb-4 group-hover:text-emerald-400" id="gov-pm">PM Mudra Scheme</h4>
+                    <p class="text-xs text-gray-500" id="pm-desc">Collateral-free funding up to ₹10 Lakhs for Gen Z.</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <div id="drawer-overlay" class="drawer-overlay" onclick="closeDrawer()"></div>
+    <div id="drawer" class="fixed right-0 top-0 h-full w-full md:w-[600px] glass-card z-[300] p-12 translate-x-full transition-transform duration-500 overflow-y-auto">
+        <button onclick="closeDrawer()" class="mb-10 text-gray-500 font-bold uppercase text-[10px] tracking-widest hover:text-white">← Close Module</button>
+        <div id="drawer-content">
+            </div>
+    </div>
+
+    <footer class="py-20 text-center border-t border-white/5">
+        <p class="text-[10px] text-gray-500 font-black tracking-[0.5em] uppercase">Built for Bengaluru's Future • PlantIQ 2026</p>
+    </footer>
+
+    <script>
+        const translations = {
+            en: {
+                logo: "PlantIQ",
+                tagline: "2026 Agri-Innovation Movement",
+                titleMain: "FARMING IS",
+                titleSub: "THE NEW TECH.",
+                heroDesc: "Traditional farming interest is dropping. We are rebranding agriculture as high-margin technology startups. Don't just grow crops; build ecosystems.",
+                btnExplore: "Explore Ideas",
+                btnStats: "View Statistics",
+                statsTitle: "The Critical Data",
+                labelYouth: "Youth Interest in Farming",
+                labelPotential: "Agri-Tech Market Gap",
+                statsInfo: "Historical data shows farming is seen as 'labor.' PlantIQ redefines it as 'Strategy.' With India's population rising, the food supply chain is the most profitable business of the century.",
+                valMarket: "Market Value",
+                valLaunch: "Revolution Year",
+                gridTitle: "Startup Blueprints",
+                gridDesc: "Click any blueprint to see how to start and what technology to use.",
+                govTitle: "Government Accelerator",
+                govMSME: "MSME Udyam",
+                msmeDesc: "Registration required for loans and government subsidies.",
+                govSI: "Startup India",
+                siDesc: "Get your DIPP certificate for tax-free growth.",
+                govPM: "PM Mudra Scheme",
+                pmDesc: "Collateral-free funding up to ₹10 Lakhs for Gen Z.",
+                launchBtn: "Launch Vision",
+                step1: "How to Start",
+                step2: "Required Tech",
+                step3: "Business Model"
+            },
+            kn: {
+                logo: "ಪ್ಲಾಂಟ್ ಐಕ್ಯೂ",
+                tagline: "೨೦೨೬ ಕೃಷಿ ನಾವೀನ್ಯತೆ ಚಳುವಳಿ",
+                titleMain: "ಕೃಷಿಯು",
+                titleSub: "ಹೊಸ ತಂತ್ರಜ್ಞಾನ.",
+                heroDesc: "ಸಾಂಪ್ರದಾಯಿಕ ಕೃಷಿಯಲ್ಲಿ ಆಸಕ್ತಿ ಕಡಿಮೆಯಾಗುತ್ತಿದೆ. ನಾವು ಕೃಷಿಯನ್ನು ಹೈ-ಟೆಕ್ ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಆಗಿ ಮರುರೂಪಿಸುತ್ತಿದ್ದೇವೆ. ಕೇವಲ ಬೆಳೆ ಬೆಳೆಯಬೇಡಿ; ಉದ್ಯಮ ಕಟ್ಟಿ.",
+                btnExplore: "ಐಡಿಯಾಗಳನ್ನು ನೋಡಿ",
+                btnStats: "ಅಂಕಿಅಂಶಗಳು",
+                statsTitle: "ನಿರ್ಣಾಯಕ ಮಾಹಿತಿ",
+                labelYouth: "ಕೃಷಿಯಲ್ಲಿ ಯುವಕರ ಆಸಕ್ತಿ",
+                labelPotential: "ಅಗ್ರಿ-ಟೆಕ್ ಮಾರುಕಟ್ಟೆ ಅವಕಾಶ",
+                statsInfo: "ಹಳೆಯ ಅಂಕಿಅಂಶಗಳ ಪ್ರಕಾರ ಕೃಷಿಯು ಕೇವಲ 'ಕೆಲಸ' ಎಂದು ಪರಿಗಣಿಸಲಾಗಿದೆ. ಪ್ಲಾಂಟ್ ಐಕ್ಯೂ ಇದನ್ನು 'ಕಾರ್ಯತಂತ್ರ' ಎಂದು ವ್ಯಾಖ್ಯಾನಿಸುತ್ತದೆ.",
+                valMarket: "ಮಾರುಕಟ್ಟೆ ಮೌಲ್ಯ",
+                valLaunch: "ಕ್ರಾಂತಿಯ ವರ್ಷ",
+                gridTitle: "ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಬ್ಲೂಪ್ರಿಂಟ್‌ಗಳು",
+                gridDesc: "ಆರಂಭಿಸಲು ಮತ್ತು ಯಾವ ತಂತ್ರಜ್ಞಾನ ಬಳಸಬೇಕೆಂದು ನೋಡಲು ಕ್ಲಿಕ್ ಮಾಡಿ.",
+                govTitle: "ಸರ್ಕಾರಿ ವೇಗವರ್ಧಕ",
+                govMSME: "MSME ಉದ್ಯಮ್",
+                msmeDesc: "ಸಾಲ ಮತ್ತು ಸಬ್ಸಿಡಿಗಳಿಗಾಗಿ ನೋಂದಣಿ ಅಗತ್ಯವಿದೆ.",
+                govSI: "ಸ್ಟಾರ್ಟ್‌ಅಪ್ ಇಂಡಿಯಾ",
+                siDesc: "ತೆರಿಗೆ ಮುಕ್ತ ಬೆಳವಣಿಗೆಗಾಗಿ DIPP ಪ್ರಮಾಣಪತ್ರ ಪಡೆಯಿರಿ.",
+                govPM: "PM ಮುದ್ರಾ ಯೋಜನೆ",
+                pmDesc: "ಯುವ ಉದ್ಯಮಿಗಳಿಗೆ ₹೧೦ ಲಕ್ಷದವರೆಗೆ ಸಾಲ ಸೌಲಭ್ಯ.",
+                launchBtn: "ವಿವರ ನೋಡಿ",
+                step1: "ಹೇಗೆ ಪ್ರಾರಂಭಿಸುವುದು",
+                step2: "ಅಗತ್ಯವಿರುವ ತಂತ್ರಜ್ಞಾನ",
+                step3: "ವ್ಯವಹಾರ ಮಾದರಿ"
+            },
+            hi: {
+                logo: "प्लांट आईक्यू",
+                tagline: "2026 कृषि-नवाचार आंदोलन",
+                titleMain: "खेती अब",
+                titleSub: "नई तकनीक है।",
+                heroDesc: "पारंपरिक खेती में रुचि कम हो रही है। हम कृषि को हाई-टेक स्टार्टअप के रूप में नया रूप दे रहे हैं। सिर्फ फसल न उगाएं; साम्राज्य बनाएं।",
+                btnExplore: "विचारों को देखें",
+                btnStats: "आंकड़े देखें",
+                statsTitle: "महत्वपूर्ण डेटा",
+                labelYouth: "खेती में युवाओं की रुचि",
+                labelPotential: "एग्री-टेक मार्केट गैप",
+                statsInfo: "पुराने आंकड़े बताते हैं कि खेती को सिर्फ 'श्रम' माना जाता था। प्लांट आईक्यू इसे 'रणनीति' के रूप में परिभाषित करता है।",
+                valMarket: "बाजार मूल्य",
+                valLaunch: "क्रांति का वर्ष",
+                gridTitle: "स्टार्टअप ब्लूप्रिंट",
+                gridDesc: "शुरू करने के लिए किसी भी ब्लूप्रिंट पर क्लिक करें।",
+                govTitle: "सरकारी त्वरक",
+                govMSME: "MSME उद्यम",
+                msmeDesc: "ऋण और सब्सिडी के लिए पंजीकरण आवश्यक है।",
+                govSI: "स्टार्टअप इंडिया",
+                siDesc: "टैक्स-फ्री विकास के लिए DIPP प्रमाणपत्र प्राप्त करें।",
+                govPM: "PM मुद्रा योजना",
+                pmDesc: "युवा संस्थापकों के लिए ₹10 लाख तक का ऋण।",
+                launchBtn: "विवरण देखें",
+                step1: "कैसे शुरू करें",
+                step2: "आवश्यक तकनीक",
+                step3: "बिजनेस मॉडल"
+            }
+        };
+
+        const ideas = [
+            {
+                id: 1,
+                title: "Mitra Chhadi",
+                tech: "AI Sensors + IR",
+                img: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80",
+                desc: "Smart stick with snake detection infrared technology for night farming safety.",
+                detail: {
+                    plan: "Assemble low-cost IR sensors on a lightweight carbon-fiber stick. Use AI to identify heat signatures of snakes.",
+                    techStack: "Arduino, Python, IR Sensors, Bluetooth for alerts.",
+                    roi: "High demand in rural Karnataka, Maharashtra, and UP."
+                }
+            },
+            {
+                id: 2,
+                title: "NVIDIA AI Lasers",
+                tech: "Jetson Nano",
+                img: "https://images.unsplash.com/photo-1508197149814-0cc02e8b7f74?auto=format&fit=crop&w=600&q=80",
+                desc: "Automated weeding robots using precision lasers to kill weeds without chemicals.",
+                detail: {
+                    plan: "Mount AI cameras on a small rover. Lasers zap weeds at the root level instantly.",
+                    techStack: "NVIDIA Jetson, OpenCV, High-Power Diode Lasers.",
+                    roi: "Saves ₹50k/acre in pesticide and labor costs annually."
+                }
+            },
+            {
+                id: 3,
+                title: "Cow Dung Paint",
+                tech: "Bio-Nano Chemical",
+                img: "https://images.unsplash.com/photo-1589939705384-5185137a7f0f?auto=format&fit=crop&w=600&q=80",
+                desc: "High-quality, antibacterial organic paint made from cow waste products.",
+                detail: {
+                    plan: "Process cow dung into a white-base organic paint. Infuse with natural pigments.",
+                    techStack: "Khadi Prakritik Processing, Nano-filtering.",
+                    roi: "Massive market in sustainable urban interior decor."
+                }
+            },
+            {
+                id: 4,
+                title: "Re-Leaf Bags",
+                tech: "Sustainable Polymer",
+                img: "https://th.bing.com/th/id/OIP.9xgygBcpfRJvoODqYLPVRgHaFo?w=265&h=201&c=7&r=0&o=7&pid=1.7&rm=3",
+                desc: "Biodegradable fashion bags and packaging made from dry leaf and sugarcane waste.",
+                detail: {
+                    plan: "Collect dry sugarcane leaves. Pulp them and mold into high-strength packaging.",
+                    techStack: "Recycled Fiber Molding, Hydro-processing.",
+                    roi: "Direct replacement for plastic in supermarkets."
+                }
+            },
+            {
+                id: 5,
+                title: "Carbon Down",
+                tech: "IoT Soil Sensors",
+                img: "https://images.unsplash.com/photo-1523348837708-15d4a09cfac2?auto=format&fit=crop&w=600&q=80",
+                desc: "Platform to help farmers sell Carbon Credits by measuring soil health improvements.",
+                detail: {
+                    plan: "Install soil sensors to track carbon sequestration. Verify data for global markets.",
+                    techStack: "Blockchain Ledger, IoT Sensors, Data Analytics.",
+                    roi: "Farmers earn 'Passive Income' from companies like Google/Microsoft."
+                }
+            },
+            {
+                id: 6,
+                title: "Rent-A-Tree",
+                tech: "Blockchain SaaS",
+                img: "https://images.unsplash.com/photo-1444858291040-58f756a3bdd6?auto=format&fit=crop&w=600&q=80",
+                desc: "Investors buy a tree on your farm and monitor its growth via app until harvest.",
+                detail: {
+                    plan: "Create an app where urban people lease trees. Send them photos and harvest yields.",
+                    techStack: "React Native, Cloud CCTV, Payment Gateways.",
+                    roi: "Instant capital for the farmer to scale operations."
+                }
+            }
+        ];
+
+        let currentLang = 'en';
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            const t = translations[lang];
+            document.getElementById('nav-logo').innerText = t.logo;
+            document.getElementById('hero-tagline').innerText = t.tagline;
+            document.getElementById('hero-title-main').innerText = t.titleMain;
+            document.getElementById('hero-title-sub').innerText = t.titleSub;
+            document.getElementById('hero-desc').innerText = t.heroDesc;
+            document.getElementById('btn-explore').innerText = t.btnExplore;
+            document.getElementById('btn-stats').innerText = t.btnStats;
+            document.getElementById('stats-title').innerHTML = t.statsTitle.replace('<span', ' <span');
+            document.getElementById('label-youth').innerText = t.labelYouth;
+            document.getElementById('label-potential').innerText = t.labelPotential;
+            document.getElementById('stats-info').innerText = t.statsInfo;
+            document.getElementById('val-market').innerText = t.valMarket;
+            document.getElementById('val-launch').innerText = t.valLaunch;
+            document.getElementById('grid-title').innerHTML = t.gridTitle.replace('<span', ' <span');
+            document.getElementById('grid-desc').innerText = t.gridDesc;
+            document.getElementById('gov-title').innerHTML = t.govTitle.replace('<span', ' <span');
+            document.getElementById('gov-msme').innerText = t.govMSME;
+            document.getElementById('msme-desc').innerText = t.msmeDesc;
+            document.getElementById('gov-si').innerText = t.govSI;
+            document.getElementById('si-desc').innerText = t.siDesc;
+            document.getElementById('gov-pm').innerText = t.govPM;
+            document.getElementById('pm-desc').innerText = t.pmDesc;
+            
+            renderBlueprints();
+        }
+
+        function renderBlueprints() {
+            const container = document.getElementById('blueprints-container');
+            container.innerHTML = '';
+            ideas.forEach(item => {
+                container.innerHTML += `
+                    <div class="glass-card p-8 rounded-[40px] group animate__animated animate__fadeInUp">
+                        <div class="h-56 overflow-hidden rounded-[30px] mb-8 relative border border-white/5">
+                            <img src="${item.img}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">
+                            <div class="absolute top-4 right-4 bg-black/60 backdrop-blur px-4 py-1 rounded-full text-[8px] font-black uppercase text-white tracking-widest">${item.tech}</div>
+                        </div>
+                        <h3 class="text-3xl font-black syne mb-4">${item.title}</h3>
+                        <p class="text-xs text-gray-500 mb-8 leading-relaxed">${item.desc}</p>
+                        <button onclick="openDrawer(${item.id})" class="w-full py-5 rounded-2xl bg-white/5 border border-white/10 font-black text-[10px] uppercase tracking-widest group-hover:bg-gradient-cyber group-hover:text-black transition-all">
+                            ${translations[currentLang].launchBtn}
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function openDrawer(id) {
+            const item = ideas.find(i => i.id === id);
+            const t = translations[currentLang];
+            const content = document.getElementById('drawer-content');
+            content.innerHTML = `
+                <h2 class="text-5xl font-black syne mb-2">${item.title}</h2>
+                <p class="text-emerald-400 font-bold mb-10">${item.tech}</p>
+                <div class="space-y-10">
+                    <div>
+                        <h4 class="text-xs font-black uppercase text-gray-500 mb-4 tracking-widest">${t.step1}</h4>
+                        <p class="text-lg leading-relaxed text-gray-300">${item.detail.plan}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black uppercase text-gray-500 mb-4 tracking-widest">${t.step2}</h4>
+                        <p class="bg-white/5 p-6 rounded-2xl font-mono text-sm text-emerald-300 border border-white/5">${item.detail.techStack}</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black uppercase text-gray-500 mb-4 tracking-widest">${t.step3}</h4>
+                        <p class="text-lg text-white font-bold">${item.detail.roi}</p>
+                    </div>
+                </div>
+                <button class="mt-16 w-full py-6 rounded-3xl bg-gradient-cyber text-black font-black uppercase text-xs tracking-[0.2em]">Download Full Pitch Deck</button>
+            `;
+            document.getElementById('drawer').classList.remove('translate-x-full');
+            document.getElementById('drawer-overlay').style.display = 'block';
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawer').classList.add('translate-x-full');
+            document.getElementById('drawer-overlay').style.display = 'none';
+        }
+
+        renderBlueprints();
+    </script>
+</body>
+</html>

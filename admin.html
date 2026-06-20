@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agri-Pro Admin | Command Center</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #27ae60;
+            --danger: #e74c3c;
+            --dark: #0b0f10;
+            --card-bg: #1a1f21;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: var(--dark); 
+            color: #e0e0e0; 
+            padding: 20px; 
+            margin: 0;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .card { 
+            background: var(--card-bg); 
+            border-radius: 12px; 
+            padding: 25px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(39, 174, 96, 0.2);
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        
+        th { 
+            text-transform: uppercase; 
+            font-size: 0.75rem; 
+            letter-spacing: 1px; 
+            color: var(--primary); 
+            padding: 15px;
+            border-bottom: 2px solid #333;
+            text-align: left;
+        }
+
+        td { padding: 15px; border-bottom: 1px solid #2a2a2a; font-size: 0.9rem; }
+
+        .price-details { font-size: 0.8rem; color: #aaa; }
+        .price-details span { color: var(--primary); font-weight: bold; }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn { 
+            padding: 8px 12px; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .app-btn { background: var(--primary); color: white; }
+        .app-btn:hover { background: #219150; box-shadow: 0 0 15px rgba(39, 174, 96, 0.4); }
+
+        .rej-btn { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+        .rej-btn:hover { background: var(--danger); color: white; }
+
+        .contact-info { font-size: 0.85rem; }
+        .contact-info i { color: var(--primary); width: 15px; }
+
+        .type-tag {
+            background: rgba(39, 174, 96, 0.1);
+            color: var(--primary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h2><i class="fas fa-user-shield"></i> ADMIN COMMAND CENTER</h2>
+            <div id="stats" style="font-size: 0.8rem; color: #888;">SYNCED WITH MARKET_V2</div>
+        </div>
+
+        <div class="card">
+            <table id="adminTable">
+                <thead>
+                    <tr>
+                        <th>Commodity Details</th>
+                        <th>Price Analytics (₹)</th>
+                        <th>Logistics & Contact</th>
+                        <th>System Status</th>
+                        <th>Operations</th>
+                    </tr>
+                </thead>
+                <tbody id="adminBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function renderAdmin() {
+            // Updated key to match Market module: agri_v2
+            const data = JSON.parse(localStorage.getItem('agri_v2')) || [];
+            const body = document.getElementById('adminBody');
+            
+            if (data.length === 0) {
+                body.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#666; padding:40px;">No pending auction nodes found in local buffer.</td></tr>`;
+                return;
+            }
+
+            body.innerHTML = data.map(item => {
+                const avg = ((parseFloat(item.min) + parseFloat(item.max)) / 2).toFixed(2);
+                const isApproved = item.status === 'Approved';
+
+                return `
+                <tr>
+                    <td>
+                        <div style="font-weight:bold; font-size:1.1rem; margin-bottom:4px;">${item.name}</div>
+                        <span class="type-tag">${item.type}</span>
+                        <div style="font-size:0.7rem; color:#555; margin-top:5px;">ID: ${item.id}</div>
+                    </td>
+                    <td>
+                        <div class="price-details">
+                            MIN: <span>₹${item.min}</span><br>
+                            MAX: <span>₹${item.max}</span><br>
+                            AVG: <span style="color:#3498db">₹${avg}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="contact-info">
+                            <div><i class="fas fa-map-marker-alt"></i> ${item.loc}</div>
+                            <div><i class="fas fa-phone-alt"></i> ${item.phone}</div>
+                            <div><i class="fas fa-weight-hanging"></i> ${item.qty} KG</div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background:${isApproved ? 'rgba(57, 255, 20, 0.1)' : 'rgba(243, 156, 18, 0.1)'}; 
+                                               color:${isApproved ? '#39ff14' : '#f39c12'}">
+                            ${item.status}
+                        </span>
+                    </td>
+                    <td>
+                        <div style="display:flex; gap:8px;">
+                            ${!isApproved ? `
+                                <button class="btn app-btn" onclick="updateStatus(${item.id}, 'Approved')">
+                                    <i class="fas fa-check"></i> Approve
+                                </button>
+                            ` : ''}
+                            <button class="btn rej-btn" onclick="deleteItem(${item.id})">
+                                <i class="fas fa-trash-alt"></i> Remove
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `}).join('');
+        }
+
+        function updateStatus(id, status) {
+            let data = JSON.parse(localStorage.getItem('agri_v2'));
+            data = data.map(i => i.id === id ? {...i, status: status} : i);
+            localStorage.setItem('agri_v2', JSON.stringify(data));
+            renderAdmin();
+        }
+
+        function deleteItem(id) {
+            if(confirm("Are you sure you want to remove this node from the engine?")) {
+                let data = JSON.parse(localStorage.getItem('agri_v2'));
+                data = data.filter(i => i.id !== id);
+                localStorage.setItem('agri_v2', JSON.stringify(data));
+                renderAdmin();
+            }
+        }
+
+        // Listen for updates from other tabs
+        window.addEventListener('storage', renderAdmin);
+        
+        // Auto-refresh interval
+        setInterval(renderAdmin, 2000);
+        
+        // Initial render
+        renderAdmin();
+    </script>
+</body>
+</html>

@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PlantIQ Pro | Safe Community</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;600;900&display=swap');
+        body { font-family: 'Outfit', sans-serif; background: #f8fafc; scroll-behavior: smooth; }
+        
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.5); }
+        .loc-dot { height: 8px; width: 8px; background-color: #22c55e; border-radius: 50%; display: inline-block; margin-right: 5px; animation: blink 1.5s infinite; }
+        @keyframes blink { 0% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.5); opacity: 0.5; } 100% { transform: scale(1); opacity: 1; } }
+
+        #camera-modal { background: rgba(0,0,0,0.95); display: none; }
+        video { transform: scaleX(-1); border-radius: 32px; }
+
+        .bars { display: flex; justify-content: center; align-items: center; gap: 4px; height: 40px; }
+        .bar { width: 4px; height: 10px; background: #ef4444; border-radius: 10px; animation: pulse-bar 1s infinite ease-in-out; }
+        .bar:nth-child(2) { animation-delay: 0.1s; }
+        .bar:nth-child(3) { animation-delay: 0.2s; }
+        @keyframes pulse-bar { 0%, 100% { height: 10px; } 50% { height: 35px; } }
+
+        .image-preview { width: 80px; height: 80px; object-fit: cover; border-radius: 12px; border: 2px solid white; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    </style>
+</head>
+<body class="text-slate-900">
+
+    <div id="camera-modal" class="fixed inset-0 z-[200] flex flex-col items-center justify-center p-4">
+        <div class="relative w-full max-w-lg bg-black rounded-[48px] overflow-hidden border-8 border-white/5">
+            <video id="video-feed" autoplay playsinline class="w-full h-[600px] object-cover"></video>
+            <canvas id="capture-canvas" class="hidden"></canvas>
+            <div class="absolute bottom-10 left-0 right-0 flex justify-center gap-8">
+                <button onclick="capturePhoto()" class="w-20 h-20 bg-white rounded-full border-[6px] border-slate-300 flex items-center justify-center shadow-2xl active:scale-90 transition-transform"></button>
+                <button onclick="closeCamera()" class="absolute right-8 bottom-6 text-white text-xl bg-red-500/20 backdrop-blur-md w-14 h-14 rounded-3xl border border-white/20"><i class="fas fa-times"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="sticky top-0 z-50 glass-card border-b border-slate-200/50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 bg-green-950 rounded-2xl flex items-center justify-center text-white shadow-xl">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-900 text-slate-900 tracking-tighter">PlantIQ <span class="text-green-600">Pro</span></h1>
+                    <div class="flex gap-1 mt-1">
+                        <button onclick="switchLanguage('en')" class="text-[8px] font-black px-2 py-0.5 rounded bg-slate-900 text-white lang-btn" id="btn-en">EN</button>
+                        <button onclick="switchLanguage('kn')" class="text-[8px] font-black px-2 py-0.5 rounded bg-slate-100 lang-btn" id="btn-kn">ಕನ್ನಡ</button>
+                        <button onclick="switchLanguage('hi')" class="text-[8px] font-black px-2 py-0.5 rounded bg-slate-100 lang-btn" id="btn-hi">हिन्दी</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4 bg-slate-50 p-2 rounded-2xl border border-slate-100">
+                <div class="text-right px-2">
+                    <div class="flex items-center justify-end">
+                        <span class="loc-dot"></span>
+                        <span id="nav-loc" class="text-[10px] font-black text-slate-800 uppercase tracking-tighter">Detecting...</span>
+                    </div>
+                    <span id="nav-weather" class="text-[10px] font-bold text-slate-400">Sunny 31°C</span>
+                </div>
+                <div class="w-10 h-10 rounded-xl bg-green-100 overflow-hidden">
+                    <img src="https://api.dicebear.com/7.x/bottts/svg?seed=Yashwanth" alt="Profile">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mx-auto px-4 py-8 grid lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-8 space-y-8">
+            <div class="bg-white p-8 rounded-[48px] shadow-sm border border-slate-200/60">
+                <div class="flex items-center gap-2 mb-8 bg-slate-50 p-1.5 rounded-[24px] w-fit">
+                    <button onclick="setMode('General')" id="mode-gen" class="px-8 py-3 rounded-[20px] text-xs font-black transition-all bg-slate-900 text-white shadow-lg">COMMUNITY</button>
+                    <button onclick="setMode('Mela')" id="mode-mela" class="px-8 py-3 rounded-[20px] text-xs font-black transition-all text-slate-400">DIGITAL MELA</button>
+                </div>
+
+                <div id="mela-inputs" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <input type="text" id="mela-item" placeholder="Crop Name" class="w-full bg-slate-50 p-4 rounded-2xl text-sm border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="mela-qty" placeholder="Quantity" class="w-full bg-slate-50 p-4 rounded-2xl text-sm border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-500">
+                    <input type="text" id="mela-price" placeholder="Price" class="w-full bg-slate-50 p-4 rounded-2xl text-sm border-none ring-1 ring-slate-200 focus:ring-2 focus:ring-amber-500">
+                </div>
+
+                <div class="relative">
+                    <textarea id="post-text" class="w-full h-44 bg-slate-50 border-none rounded-[32px] p-8 text-xl placeholder:text-slate-300 focus:ring-4 focus:ring-green-50 outline-none transition-all" placeholder="What's happening in your farm?"></textarea>
+                    
+                    <div id="preview-bar" class="flex gap-2 p-4 hidden overflow-x-auto"></div>
+
+                    <div id="voice-ui" class="hidden absolute inset-0 bg-white/95 backdrop-blur-md rounded-[32px] flex flex-col items-center justify-center z-50">
+                        <div class="bars mb-4">
+                            <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+                        </div>
+                        <h2 class="text-xl font-900 text-red-600 uppercase tracking-widest" id="ui-listening">Listening...</h2>
+                        <button onclick="stopVoice()" id="ui-cancel" class="mt-6 px-6 py-2 bg-slate-100 rounded-full text-[10px] font-black uppercase">Cancel</button>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between mt-8 gap-4">
+                    <div class="flex gap-3">
+                        <button onclick="openCamera()" class="w-16 h-16 bg-blue-600 text-white rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all shadow-lg">
+                            <i class="fas fa-camera text-xl"></i>
+                        </button>
+                        <label class="w-16 h-16 bg-slate-100 text-slate-600 rounded-2xl flex items-center justify-center cursor-pointer border border-slate-200 hover:bg-slate-200">
+                            <input type="file" id="file-input" class="hidden" accept="image/*" multiple onchange="handleFileUpload(event)">
+                            <i class="fas fa-folder-open text-xl"></i>
+                        </label>
+                        <button onclick="startVoice()" id="mic-btn" class="w-16 h-16 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center hover:scale-105 active:scale-95 transition-all border border-red-100">
+                            <i class="fas fa-microphone-alt text-xl"></i>
+                        </button>
+                    </div>
+                    
+                    <button onclick="pushToBackend()" id="publish-btn" class="bg-green-700 text-white px-12 py-5 rounded-[24px] font-black uppercase tracking-[0.1em] text-xs shadow-xl flex items-center gap-3">
+                        <span id="btn-label">Post Locally</span>
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="main-feed" class="space-y-6"></div>
+        </div>
+
+        <div class="lg:col-span-4 space-y-8">
+            <div class="bg-white p-8 rounded-[48px] shadow-sm border border-slate-200/60">
+                <h4 id="trend-title" class="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-6">Market Trends</h4>
+                <div id="price-stream" class="space-y-6">
+                    <div class="flex justify-between items-center bg-slate-50 p-4 rounded-2xl">
+                        <span class="text-sm font-bold">Tomato</span>
+                        <span class="text-sm font-black text-green-600">₹1,200/Q</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const LangData = {
+            en: { listening: "Listening...", publish: "Post Locally", placeholder: "What's happening in your farm?", cancel: "Cancel", trends: "Market Trends", langCode: 'en-IN' },
+            kn: { listening: "ಕೇಳಿಸಿಕೊಳ್ಳುತ್ತಿದೆ...", publish: "ಸ್ಥಳೀಯವಾಗಿ ಪೋಸ್ಟ್ ಮಾಡಿ", placeholder: "ನಿಮ್ಮ ತೋಟದಲ್ಲಿ ಏನಾಗುತ್ತಿದೆ?", cancel: "ರದ್ದುಮಾಡಿ", trends: "ಮಾರುಕಟ್ಟೆ ಪ್ರವೃತ್ತಿಗಳು", langCode: 'kn-IN' },
+            hi: { listening: "सुन रहे हैं...", publish: "स्थानीय रूप से पोस्ट करें", placeholder: "आपके खेत में क्या हो रहा है?", cancel: "रद्द करें", trends: "बाज़ार के रुझान", langCode: 'hi-IN' }
+        };
+
+        const BannedWords = ['abuse1', 'abuse2']; // Add real banned words here
+        const State = { posts: [], mode: 'General', userLocation: 'Detecting...', currentLang: 'en', selectedImages: [] };
+
+        // --- CAMERA & FILE LOGIC ---
+        async function openCamera() {
+            const modal = document.getElementById('camera-modal');
+            const video = document.getElementById('video-feed');
+            modal.style.display = 'flex';
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+            } catch (err) {
+                alert("Camera access denied or not available.");
+                closeCamera();
+            }
+        }
+
+        function closeCamera() {
+            const video = document.getElementById('video-feed');
+            if (video.srcObject) {
+                video.srcObject.getTracks().forEach(track => track.stop());
+            }
+            document.getElementById('camera-modal').style.display = 'none';
+        }
+
+        function capturePhoto() {
+            const video = document.getElementById('video-feed');
+            const canvas = document.getElementById('capture-canvas');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const imgData = canvas.toDataURL('image/png');
+            addPreviewImage(imgData);
+            closeCamera();
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            for (let file of files) {
+                const reader = new FileReader();
+                reader.onload = (e) => addPreviewImage(e.target.result);
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function addPreviewImage(src) {
+            State.selectedImages.push(src);
+            const bar = document.getElementById('preview-bar');
+            bar.classList.remove('hidden');
+            const img = document.createElement('img');
+            img.src = src;
+            img.className = "image-preview";
+            bar.appendChild(img);
+        }
+
+        // --- OTHER UTILS ---
+        function filterText(text) {
+            let filtered = text;
+            BannedWords.forEach(word => {
+                const regex = new RegExp(word, 'gi');
+                filtered = filtered.replace(regex, '****');
+            });
+            return filtered;
+        }
+
+        function switchLanguage(l) {
+            State.currentLang = l;
+            const data = LangData[l];
+            document.getElementById('ui-listening').innerText = data.listening;
+            document.getElementById('btn-label').innerText = data.publish;
+            document.getElementById('post-text').placeholder = data.placeholder;
+            document.getElementById('ui-cancel').innerText = data.cancel;
+            document.getElementById('trend-title').innerText = data.trends;
+            document.querySelectorAll('.lang-btn').forEach(btn => btn.classList.replace('bg-slate-900', 'bg-slate-100'));
+            document.getElementById(`btn-${l}`).classList.replace('bg-slate-100', 'bg-slate-900');
+        }
+
+        function initLocation() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async (pos) => {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&zoom=14`);
+                    const data = await res.json();
+                    State.userLocation = data.address.suburb || data.address.village || data.address.city || "Bengaluru";
+                    document.getElementById('nav-loc').innerText = State.userLocation;
+                });
+            }
+        }
+
+        // --- SPEECH RECOGNITION ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition;
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.onstart = () => document.getElementById('voice-ui').classList.remove('hidden');
+            recognition.onresult = (e) => {
+                document.getElementById('post-text').value += ' ' + e.results[0][0].transcript;
+            };
+            recognition.onend = () => document.getElementById('voice-ui').classList.add('hidden');
+        }
+        function startVoice() { recognition.lang = LangData[State.currentLang].langCode; recognition.start(); }
+        function stopVoice() { recognition.stop(); }
+
+        function setMode(m) {
+            State.mode = m;
+            document.getElementById('mode-gen').className = m === 'General' ? 'px-8 py-3 rounded-[20px] text-xs font-black bg-slate-900 text-white shadow-lg' : 'px-8 py-3 rounded-[20px] text-xs font-black text-slate-400';
+            document.getElementById('mode-mela').className = m === 'Mela' ? 'px-8 py-3 rounded-[20px] text-xs font-black bg-amber-500 text-white shadow-lg' : 'px-8 py-3 rounded-[20px] text-xs font-black text-slate-400';
+            document.getElementById('mela-inputs').classList.toggle('hidden', m !== 'Mela');
+        }
+
+        function pushToBackend() {
+            const content = document.getElementById('post-text').value;
+            if (!content && State.selectedImages.length === 0) return;
+            State.posts.unshift({
+                author: "Yashwanth P.",
+                location: State.userLocation,
+                text: filterText(content),
+                mode: State.mode,
+                images: [...State.selectedImages]
+            });
+            renderFeed();
+            document.getElementById('post-text').value = '';
+            document.getElementById('preview-bar').innerHTML = '';
+            document.getElementById('preview-bar').classList.add('hidden');
+            State.selectedImages = [];
+        }
+
+        function renderFeed() {
+            const feed = document.getElementById('main-feed');
+            feed.innerHTML = State.posts.map(post => `
+                <div class="bg-white p-8 rounded-[40px] border border-slate-200/60 shadow-sm animate-fade-in">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 bg-slate-900 text-white rounded-lg flex items-center justify-center font-black">${post.author[0]}</div>
+                        <div>
+                            <h4 class="font-bold text-sm">${post.author}</h4>
+                            <p class="text-[10px] text-green-600 font-black uppercase tracking-widest">${post.location} • ${post.mode}</p>
+                        </div>
+                    </div>
+                    <p class="text-slate-600 mb-4">${post.text}</p>
+                    <div class="flex gap-2 overflow-x-auto">
+                        ${post.images.map(img => `<img src="${img}" class="w-32 h-32 object-cover rounded-xl border">`).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        window.onload = () => { initLocation(); renderFeed(); };
+    </script>
+</body>
+</html>

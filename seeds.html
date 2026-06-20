@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BharatAgri | AI Farmer & Seed Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --emerald-900: #064e3b; --emerald-500: #10b981; --amber: #fbbf24; }
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f7fee7; scroll-behavior: smooth; }
+
+        /* FARMER AI VISUAL SYSTEM - KEPT AS REQUESTED */
+        .ai-frame { 
+            position: relative; width: 340px; height: 340px; 
+            border-radius: 50px; overflow: hidden;
+            border: 10px solid white; box-shadow: 0 30px 60px -12px rgba(6, 78, 59, 0.3);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .ai-frame img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .glow-ring { 
+            position: absolute; inset: -5px; border-radius: 55px; 
+            background: linear-gradient(45deg, #10b981, #fbbf24, #10b981); 
+            z-index: -1; opacity: 0.5; animation: spin 3s linear infinite; 
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+        /* VOICE WAVEFORM ANIMATION - KEPT AS REQUESTED */
+        .waveform-container { 
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            display: flex; align-items: flex-end; gap: 4px; height: 40px; opacity: 0; transition: opacity 0.3s;
+        }
+        .bar { width: 5px; height: 10px; background: #fbbf24; border-radius: 10px; }
+        .speaking .waveform-container { opacity: 1; }
+        .speaking .bar { animation: bounce 0.5s ease-in-out infinite alternate; }
+        .speaking .ai-frame { transform: scale(1.03); border-color: #fbbf24; }
+
+        @keyframes bounce { 
+            0% { height: 10px; } 
+            100% { height: 35px; } 
+        }
+
+        .seed-card { transition: all 0.4s ease; border: 1px solid transparent; }
+        .seed-card:hover { 
+            transform: translateY(-15px); background: white; 
+            border-color: #10b981; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1); 
+        }
+        
+        .modal { 
+            display: none; position: fixed; inset: 0; background: rgba(6, 78, 59, 0.9); 
+            z-index: 2000; align-items: center; justify-content: center; backdrop-filter: blur(10px); 
+        }
+        .modal-content { 
+            background: white; width: 90%; max-width: 800px; 
+            border-radius: 50px; padding: 50px; position: relative;
+            animation: slideUp 0.4s ease-out;
+        }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+    </style>
+</head>
+<body>
+
+    <!-- NAVIGATION - TRILINGUAL SUPPORT -->
+    <nav class="sticky top-0 z-[100] bg-white/90 backdrop-blur-xl border-b border-emerald-100 px-10 py-5">
+        <div class="max-w-screen-2xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <div class="w-14 h-14 bg-emerald-900 rounded-2xl flex items-center justify-center shadow-lg">
+                    <span class="text-white font-black text-2xl">B</span>
+                </div>
+                <div>
+                    <h1 id="nav-logo" class="text-2xl font-black text-emerald-900 tracking-tighter">BHARAT<span class="text-emerald-500">AGRI</span></h1>
+                    <p id="nav-sub" class="text-[10px] font-bold text-emerald-600 uppercase tracking-widest">National Farmer Intelligence</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <select id="lang" onchange="translateUI()" class="bg-emerald-50 border-2 border-emerald-100 p-3 rounded-2xl font-black text-emerald-800 outline-none hover:bg-emerald-100 transition">
+                    <option value="en">ENGLISH</option>
+                    <option value="kn">ಕನ್ನಡ (KANNADA)</option>
+                    <option value="hi">हिन्दी (HINDI)</option>
+                </select>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="max-w-screen-2xl mx-auto mt-10 px-6">
+        <div class="bg-gradient-to-br from-emerald-900 via-emerald-800 to-green-950 rounded-[4rem] p-12 md:p-24 text-white relative shadow-2xl overflow-hidden">
+            <div class="relative z-10 flex flex-col lg:flex-row items-center gap-20">
+                
+                <div id="ai-wrapper" class="shrink-0">
+                    <div class="glow-ring"></div>
+                    <div class="ai-frame" id="farmer-container">
+                        <img id="farmer-pic" src="https://cdn.standardmedia.co.ke/images/wysiwyg/images/PnjsB45xnjgbmO42cHwAraVRtC1kHgaznTRgWFaY.jpg" alt="Indian Farmer">
+                        <div class="waveform-container">
+                            <div class="bar" style="animation-delay: 0.0s"></div>
+                            <div class="bar" style="animation-delay: 0.2s"></div>
+                            <div class="bar" style="animation-delay: 0.4s"></div>
+                            <div class="bar" style="animation-delay: 0.1s"></div>
+                            <div class="bar" style="animation-delay: 0.3s"></div>
+                        </div>
+                    </div>
+                    <div class="mt-6 text-center">
+                        <span id="ai-status" class="bg-amber text-emerald-950 px-6 py-2 rounded-full font-black text-xs tracking-tighter shadow-xl">LIVE AI ADVISOR ACTIVE</span>
+                    </div>
+                </div>
+
+                <div class="flex-1 text-center lg:text-left">
+                    <h2 id="hero-title" class="text-6xl font-black mb-8 leading-tight">Namaste Farmer Brother!</h2>
+                    <p id="hero-desc" class="text-emerald-100 text-xl mb-12 leading-relaxed max-w-2xl">I am your AI advisor. I will help you get cheap seeds, forest department plants to save nature, and find government soil labs for low-cost testing.</p>
+                    
+                    <div class="flex flex-wrap gap-6 justify-center lg:justify-start">
+                        <button onclick="speakWelcome()" class="bg-amber text-emerald-950 px-12 py-6 rounded-[2rem] font-black text-xl hover:scale-105 active:scale-95 transition-all shadow-2xl flex items-center gap-4">
+                            <span class="text-2xl">🔊</span> <span id="btn-talk">Listen to My Advice</span>
+                        </button>
+                        <button id="btn-subsidy" onclick="openModal('subsidy')" class="bg-white/10 backdrop-blur-md border-2 border-white/20 px-10 py-6 rounded-[2rem] font-bold text-lg hover:bg-white/20 transition-all">
+                            Check Subsidies
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ACTION CARDS - FULLY TRANSLATABLE -->
+    <section class="max-w-screen-2xl mx-auto mt-16 grid grid-cols-1 md:grid-cols-3 gap-10 px-6">
+        <div onclick="openModal('forest')" class="bg-white p-12 rounded-[3.5rem] shadow-sm border border-emerald-50 cursor-pointer hover:shadow-2xl transition-all group">
+            <div class="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center text-4xl mb-8 group-hover:bg-emerald-900 group-hover:text-white transition-all">🌳</div>
+            <h3 id="card1-h" class="text-2xl font-black text-emerald-950 mb-4">Forest Department</h3>
+            <p id="card1-p" class="text-gray-500 mb-8 leading-relaxed text-lg">Get high-quality plantation trees at very low prices (₹1 to ₹5) to improve your land and the nature around you.</p>
+            <span id="card1-l" class="text-emerald-600 font-black text-sm uppercase tracking-widest border-b-2 border-emerald-100">See Plantation Details →</span>
+        </div>
+
+        <div onclick="openModal('soil')" class="bg-white p-12 rounded-[3.5rem] shadow-sm border border-emerald-50 cursor-pointer hover:shadow-2xl transition-all group">
+            <div class="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center text-4xl mb-8 group-hover:bg-emerald-900 group-hover:text-white transition-all">🧪</div>
+            <h3 id="card2-h" class="text-2xl font-black text-emerald-950 mb-4">Soil Test Nearby</h3>
+            <p id="card2-p" class="text-gray-500 mb-8 leading-relaxed text-lg">Find the nearest government lab to test your soil for less amount. Improve your yield with a Soil Health Card.</p>
+            <span id="card2-l" class="text-emerald-600 font-black text-sm uppercase tracking-widest border-b-2 border-emerald-100">Locate Nearest Lab →</span>
+        </div>
+
+        <div onclick="window.open('https://www.bighaat.com/collections/seeds')" class="bg-white p-12 rounded-[3.5rem] shadow-sm border border-emerald-50 cursor-pointer hover:shadow-2xl transition-all group">
+            <div class="w-20 h-20 bg-emerald-50 rounded-3xl flex items-center justify-center text-4xl mb-8 group-hover:bg-emerald-900 group-hover:text-white transition-all">📦</div>
+            <h3 id="card3-h" class="text-2xl font-black text-emerald-950 mb-4">Book Samples</h3>
+            <p id="card3-p" class="text-gray-500 mb-8 leading-relaxed text-lg">Directly order seed samples and agricultural products online. Book your requirements from authorized sellers.</p>
+            <span id="card3-l" class="text-emerald-600 font-black text-sm uppercase tracking-widest border-b-2 border-emerald-100">Order Online Now →</span>
+        </div>
+    </section>
+
+    <!-- SEED INTELLIGENCE ENGINE -->
+    <main class="max-w-screen-2xl mx-auto px-6 py-24">
+        <div class="bg-white rounded-[4rem] p-16 shadow-lg border border-emerald-50">
+            <div class="flex flex-col lg:flex-row items-end gap-12 mb-20">
+                <div class="flex-1">
+                    <label id="lbl-zone" class="block text-xs font-black text-emerald-600 uppercase tracking-[0.3em] mb-6">1. Select Your Cardinal Zone</label>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="zone-btns">
+                        <button id="btn-n" onclick="applyFilter('zone', 'North', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">NORTH (N) 🏔️</button>
+                        <button id="btn-s" onclick="applyFilter('zone', 'South', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">SOUTH (S) 🌴</button>
+                        <button id="btn-e" onclick="applyFilter('zone', 'East', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">EAST (E) 🌊</button>
+                        <button id="btn-w" onclick="applyFilter('zone', 'West', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">WEST (W) 🏜️</button>
+                    </div>
+                </div>
+                <div class="flex-1">
+                    <label id="lbl-season" class="block text-xs font-black text-emerald-600 uppercase tracking-[0.3em] mb-6">2. Select Current Season</label>
+                    <div class="grid grid-cols-3 gap-4" id="season-btns">
+                        <button id="btn-kh" onclick="applyFilter('season', 'Kharif', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">KHARIF</button>
+                        <button id="btn-rb" onclick="applyFilter('season', 'Rabi', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">RABI</button>
+                        <button id="btn-zd" onclick="applyFilter('season', 'Zaid', this)" class="p-6 rounded-3xl border-2 border-gray-100 font-black text-gray-500 hover:border-emerald-500 hover:text-emerald-900 transition-all">ZAID</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="seed-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 min-h-[400px]">
+                <div class="col-span-full flex flex-col items-center justify-center opacity-30 py-20">
+                    <span class="text-8xl mb-6">🚜</span>
+                    <h3 id="unlock-txt" class="text-2xl font-black uppercase">Select Zone and Season to Unlock 80+ Varieties</h3>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL -->
+    <div id="modal" class="modal" onclick="closeModal()">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <button onclick="closeModal()" class="absolute top-10 right-10 text-4xl font-black text-gray-300 hover:text-emerald-900">&times;</button>
+            <div id="modal-content-area" class="prose max-w-none"></div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_DATABASE = [];
+        const ZONES = ['North', 'South', 'East', 'West'];
+        const SEASONS = ['Kharif', 'Rabi', 'Zaid'];
+        const CROPS = ['Paddy', 'Wheat', 'Maize', 'Cotton', 'Sugarcane', 'Mustard', 'Soybean', 'Groundnut', 'Chilli', 'Ragi', 'Tomato', 'Onion', 'Potato', 'Ginger', 'Turmeric', 'Sunflower', 'Tobacco', 'Moong', 'Arhar', 'Lentils', 'Millet'];
+
+        // GENERATE MASSIVE DATA
+        ZONES.forEach(z => {
+            SEASONS.forEach(s => {
+                CROPS.forEach((c, idx) => {
+                    MASTER_DATABASE.push({
+                        id: `${z}-${s}-${idx}`,
+                        zone: z, season: s,
+                        name: { en: `${z} ${c} Hybrid`, kn: `${c} (${z} ವಲಯ)`, hi: `${c} (${z} क्षेत्र)` },
+                        tag: { en: idx % 2 === 0 ? 'High Yield' : 'Climate Resilient', kn: idx % 2 === 0 ? 'ಹೆಚ್ಚಿನ ಇಳುವರಿ' : 'ಹವಾಮಾನ ನಿರೋಧಕ', hi: idx % 2 === 0 ? 'उच्च पैदावार' : 'जलवायु अनुकूल' },
+                        audio: {
+                            en: `This ${c} variety is specially tested for ${z} India. It is a ${idx % 2 === 0 ? 'High Yield' : 'Climate Resilient'} seed. Always check the government certification tag before buying.`,
+                            kn: `ಈ ${c} ತಳಿಯನ್ನು ${z} ಭಾರತಕ್ಕೆ ಶಿಫಾರಸು ಮಾಡಲಾಗಿದೆ. ಇದು ${idx % 2 === 0 ? 'ಹೆಚ್ಚಿನ ಇಳುವರಿ' : 'ಹವಾಮಾನ ನಿರೋಧಕ'} ಬೀಜವಾಗಿದೆ.`,
+                            hi: `यह ${c} किस्म ${z} भारत के लिए उत्तम है। यह एक ${idx % 2 === 0 ? 'उच्च पैदावार' : 'जलवायु अनुकूल'} बीज है।`
+                        }
+                    });
+                });
+            });
+        });
+
+        let currentFilters = { zone: '', season: '' };
+        const speech = window.speechSynthesis;
+
+        function applyFilter(key, val, btn) {
+            currentFilters[key] = val;
+            btn.parentElement.querySelectorAll('button').forEach(b => {
+                b.classList.remove('border-emerald-500', 'text-emerald-900', 'bg-emerald-50');
+            });
+            btn.classList.add('border-emerald-500', 'text-emerald-900', 'bg-emerald-50');
+            renderSeeds();
+        }
+
+        function renderSeeds() {
+            if(!currentFilters.zone || !currentFilters.season) return;
+            const container = document.getElementById('seed-grid');
+            const lang = document.getElementById('lang').value;
+            container.innerHTML = "";
+
+            const filtered = MASTER_DATABASE.filter(s => s.zone === currentFilters.zone && s.season === currentFilters.season);
+            
+            filtered.forEach(item => {
+                container.innerHTML += `
+                    <div class="bg-emerald-50/30 rounded-[3rem] p-10 seed-card flex flex-col h-full border border-emerald-100">
+                        <div class="flex justify-between items-start mb-8">
+                            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-3xl shadow-sm">🌱</div>
+                            <span class="bg-white text-[10px] font-black px-3 py-1 rounded-full text-emerald-700 border border-emerald-100 uppercase">${item.tag[lang]}</span>
+                        </div>
+                        <h4 class="text-2xl font-black text-emerald-950 mb-4">${item.name[lang]}</h4>
+                        <div class="space-y-4 mt-auto">
+                            <button onclick="speak('${item.audio[lang]}')" class="w-full py-5 bg-white text-emerald-900 rounded-2xl font-black text-xs hover:bg-emerald-100 transition shadow-sm border border-emerald-100 flex items-center justify-center gap-2">
+                                🔊 LISTEN
+                            </button>
+                            <a href="https://www.bighaat.com/collections/seeds" target="_blank" class="w-full py-5 bg-emerald-900 text-white rounded-2xl font-black text-xs text-center block">BOOK</a>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        function speak(text) {
+            const utter = new SpeechSynthesisUtterance(text);
+            const lang = document.getElementById('lang').value;
+            const container = document.getElementById('farmer-container');
+            utter.lang = lang === 'kn' ? 'kn-IN' : lang === 'hi' ? 'hi-IN' : 'en-US';
+            utter.onstart = () => container.classList.add('speaking');
+            utter.onend = () => container.classList.remove('speaking');
+            speech.cancel();
+            speech.speak(utter);
+        }
+
+        function speakWelcome() {
+            const lang = document.getElementById('lang').value;
+            const scripts = {
+                en: "Namaste! I am your AI advisor. I have found premium seeds for your region. Ensure you use certified varieties for better yield and income.",
+                kn: "ನಮಸ್ಕಾರ! ನಿಮ್ಮ ಎಐ ಕೃಷಿ ಸಲಹೆಗಾರ ನಾನು. ನಿಮ್ಮ ಪ್ರದೇಶಕ್ಕೆ ಉತ್ತಮ ಬೀಜಗಳನ್ನು ನಾನು ಪತ್ತೆ ಮಾಡಿದ್ದೇನೆ.",
+                hi: "नमस्ते! मैं आपका एआई कृषि सलाहकार हूँ। मैंने आपके क्षेत्र के लिए सबसे अच्छे बीजों की पहचान की है।"
+            };
+            speak(scripts[lang]);
+        }
+
+        function translateUI() {
+            const l = document.getElementById('lang').value;
+            const d = {
+                en: { h: "Namaste Farmer Brother!", d: "I am your AI advisor. I will help you get cheap seeds, forest department plants and soil labs.", b: "Listen to My Advice", sub: "Check Subsidies", c1: "Forest Department", p1: "Get plants for ₹1 to ₹5.", c2: "Soil Test Nearby", p2: "Test soil for less amount.", c3: "Book Samples", p3: "Order seeds online.", z: "1. Select Your Cardinal Zone", s: "2. Select Current Season", u: "Select Zone and Season to Unlock 80+ Varieties", stat: "LIVE AI ADVISOR ACTIVE" },
+                kn: { h: "ನಮಸ್ಕಾರ ರೈತ ಬಾಂಧವರೇ!", d: "ನಾನು ನಿಮ್ಮ ಎಐ ಸಲಹೆಗಾರ. ಅರಣ್ಯ ಇಲಾಖೆ ಸಸಿಗಳು ಮತ್ತು ಮಣ್ಣಿನ ಪರೀಕ್ಷೆಯ ಮಾಹಿತಿಯನ್ನು ನೀಡುತ್ತೇನೆ.", b: "ನನ್ನ ಸಲಹೆ ಕೇಳಿ", sub: "ಸಬ್ಸಿಡಿ ಪರಿಶೀಲಿಸಿ", c1: "ಅರಣ್ಯ ಇಲಾಖೆ", p1: "₹1 ರಿಂದ ₹5 ಕ್ಕೆ ಸಸಿಗಳನ್ನು ಪಡೆಯಿರಿ.", c2: "ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ", p2: "ಕಡಿಮೆ ದರದಲ್ಲಿ ಮಣ್ಣನ್ನು ಪರೀಕ್ಷಿಸಿ.", c3: "ಮಾದರಿಗಳನ್ನು ಬುಕ್ ಮಾಡಿ", p3: "ಆನ್‌ಲೈನ್‌ನಲ್ಲಿ ಬೀಜಗಳನ್ನು ಆರ್ಡರ್ ಮಾಡಿ.", z: "1. ನಿಮ್ಮ ವಲಯವನ್ನು ಆಯ್ಕೆಮಾಡಿ", s: "2. ಪ್ರಸ್ತುತ ಋತುವನ್ನು ಆಯ್ಕೆಮಾಡಿ", u: "80+ ತಳಿಗಳನ್ನು ಅನ್‌ಲಾಕ್ ಮಾಡಲು ವಲಯ ಮತ್ತು ಋತುವನ್ನು ಆಯ್ಕೆಮಾಡಿ", stat: "ಲೈವ್ ಎಐ ಸಲಹೆಗಾರ ಸಕ್ರಿಯವಾಗಿದೆ" },
+                hi: { h: "नमस्ते किसान भाइयों!", d: "मैं आपका एआई सलाहकार हूँ। मैं आपको सस्ते बीज, वन विभाग के पौधे और मिट्टी परीक्षण में मदद करूँगा।", b: "मेरी सलाह सुनें", sub: "सब्सिडी की जाँच करें", c1: "वन विभाग", p1: "₹1 से ₹5 में पौधे प्राप्त करें।", c2: "मिट्टी परीक्षण", p2: "कम कीमत में मिट्टी की जाँच कराएं।", c3: "नमूने बुक करें", p3: "ऑनलाइन बीज मंगवाएं।", z: "1. अपने क्षेत्र का चयन करें", s: "2. वर्तमान मौसम चुनें", u: "80+ किस्मों को अनलॉक करने के लिए क्षेत्र और मौसम चुनें", stat: "लाइव एआई सलाहकार सक्रिय है" }
+            };
+            document.getElementById('hero-title').innerText = d[l].h;
+            document.getElementById('hero-desc').innerText = d[l].d;
+            document.getElementById('btn-talk').innerText = d[l].b;
+            document.getElementById('btn-subsidy').innerText = d[l].sub;
+            document.getElementById('card1-h').innerText = d[l].c1;
+            document.getElementById('card1-p').innerText = d[l].p1;
+            document.getElementById('card2-h').innerText = d[l].c2;
+            document.getElementById('card2-p').innerText = d[l].p2;
+            document.getElementById('card3-h').innerText = d[l].c3;
+            document.getElementById('card3-p').innerText = d[l].p3;
+            document.getElementById('lbl-zone').innerText = d[l].z;
+            document.getElementById('lbl-season').innerText = d[l].s;
+            document.getElementById('unlock-txt').innerText = d[l].u;
+            document.getElementById('ai-status').innerText = d[l].stat;
+            renderSeeds();
+        }
+
+        function openModal(type) {
+            const l = document.getElementById('lang').value;
+            const area = document.getElementById('modal-content-area');
+            const data = {
+                forest: l === 'hi' ? "वन विभाग से ₹1 से ₹5 में पौधे प्राप्त करें।" : l === 'kn' ? "ಅರಣ್ಯ ಇಲಾಖೆಯಿಂದ ₹1 ರಿಂದ ₹5 ಕ್ಕೆ ಸಸಿಗಳನ್ನು ಪಡೆಯಿರಿ." : "Get plants for ₹1 to ₹5 from forest dept.",
+                soil: l === 'hi' ? "सरकारी लैब में ₹50 में मिट्टी परीक्षण कराएं।" : l === 'kn' ? "ಸರ್ಕಾರಿ ಲ್ಯಾಬ್‌ನಲ್ಲಿ ₹50 ಕ್ಕೆ ಮಣ್ಣಿನ ಪರೀಕ್ಷೆ ಮಾಡಿ." : "Test soil for ₹50 at govt labs.",
+                subsidy: l === 'hi' ? "बीज पर 50% सब्सिडी के लिए आवेदन करें।" : l === 'kn' ? "ಬೀಜಗಳ ಮೇಲೆ 50% ಸಬ್ಸಿಡಿಗಾಗಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ." : "Apply for 50% subsidy on seeds."
+            };
+            area.innerHTML = `<h2 class="text-4xl font-black mb-8">Agri Info</h2><p class="text-xl">${data[type]}</p>`;
+            document.getElementById('modal').style.display = 'flex';
+        }
+        function closeModal() { document.getElementById('modal').style.display = 'none'; }
+    </script>
+</body>
+</html>

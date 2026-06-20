@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriIntel AI Dashboard Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+<script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+<style>
+:root{
+    --accent: #00ffa3;
+    --card-bg: #1e293b; /* Solid background, no transparency */
+    --panel-bg: #0f172a;
+}
+
+body{
+    margin:0;
+    font-family:'Plus Jakarta Sans',sans-serif;
+    background: #020617;
+    color:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    min-height:100vh;
+    overflow-x: hidden;
+}
+
+/* Enhanced Glow Animation */
+.glow-orb {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    background: var(--accent);
+    filter: blur(180px);
+    opacity: 0.15;
+    z-index: -1;
+    animation: float 10s infinite alternate ease-in-out;
+}
+
+@keyframes float {
+    from { transform: translate(-10%, -10%); }
+    to { transform: translate(20%, 20%); }
+}
+
+.dashboard{
+    width: 1100px;
+    background: var(--panel-bg);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 24px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+}
+
+/* Header & Solid Dropdowns */
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom: 30px;
+}
+
+.controls {
+    display: flex;
+    gap: 15px;
+}
+
+select {
+    padding: 12px 20px;
+    border-radius: 12px;
+    background: #1e293b; /* Solid Color */
+    color: white;
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    cursor: pointer;
+    outline: none;
+}
+
+select option {
+    background: #1e293b;
+    color: white;
+}
+
+/* Grid Layout */
+.grid{
+    display:grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 25px;
+}
+
+.card{
+    background: var(--card-bg);
+    padding: 25px;
+    border-radius: 20px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card:hover{
+    transform: translateY(-10px);
+    border-color: var(--accent);
+    box-shadow: 0 10px 30px -10px var(--accent);
+}
+
+/* AQI Ring Animation */
+.aqi-container {
+    position: relative;
+    display: inline-block;
+}
+
+svg{ width:160px; height:160px; transform:rotate(-90deg); }
+circle{ fill:none; stroke-width:10; stroke-linecap: round; }
+.bg{ stroke: rgba(255,255,255,0.05); }
+.progress{ 
+    stroke: var(--accent); 
+    stroke-dasharray: 502; 
+    transition: stroke-dashoffset 1.5s ease-in-out, stroke 0.5s;
+}
+
+/* Insights Section */
+.insight-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    margin-top: 30px;
+}
+
+.insight-item {
+    background: rgba(255,255,255,0.03);
+    padding: 15px;
+    border-left: 4px solid var(--accent);
+    border-radius: 8px;
+}
+
+.insight-item h4 { margin: 0 0 5px 0; color: var(--accent); font-size: 0.9rem; }
+.insight-item p { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+
+</style>
+</head>
+<body>
+
+<div class="glow-orb"></div>
+
+<div class="dashboard">
+    <header>
+        <h1>AgriIntel <span style="font-weight: 300;">AI</span></h1>
+        <div class="controls">
+            <select id="stateSelect" onchange="updateDistricts()">
+                <option value="Karnataka">Karnataka</option>
+                <option value="Maharashtra">Maharashtra</option>
+                <option value="Tamil Nadu">Tamil Nadu</option>
+                <option value="Delhi">Delhi NCR</option>
+            </select>
+            <select id="citySelect" onchange="updateData()">
+                </select>
+        </div>
+    </header>
+
+    <div class="grid">
+        <div class="card">
+            <div class="aqi-container">
+                <svg><circle cx="80" cy="80" r="75" class="bg"></circle><circle cx="80" cy="80" r="75" class="progress" id="ring"></circle></svg>
+                <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%)">
+                    <h2 id="aqi" style="margin:0">--</h2>
+                    <small id="status">Syncing</small>
+                </div>
+            </div>
+            <p>Air Quality Index</p>
+        </div>
+
+        <div class="card">
+            <h3 style="color:var(--accent)">Live Sensors</h3>
+            <div style="text-align: left; padding: 10px;">
+                <p>🌡 Temp: <span id="temp">--</span></p>
+                <p>💧 Humidity: <span id="hum">--</span></p>
+                <p>🌧 Rain: <span id="rain">--</span></p>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3 style="color:var(--accent)">Soil Health</h3>
+            <h2 id="soil">--</h2>
+            <p>Moisture Content</p>
+        </div>
+    </div>
+
+    <div class="insight-grid" id="insightGrid">
+        </div>
+</div>
+
+<script>
+const regionData = {
+    "Karnataka": ["Bangalore", "Mysore", "Hubli", "Mangalore", "Belgaum"],
+    "Maharashtra": ["Mumbai", "Pune", "Nagpur", "Nashik", "Aurangabad"],
+    "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Salem"],
+    "Delhi": ["New Delhi", "Gurgaon", "Noida"]
+};
+
+function updateDistricts() {
+    const state = document.getElementById("stateSelect").value;
+    const citySelect = document.getElementById("citySelect");
+    citySelect.innerHTML = regionData[state].map(city => `<option value="${city}">${city}</option>`).join('');
+    updateData();
+}
+
+function updateData() {
+    const aqi = Math.floor(Math.random() * 350);
+    const ring = document.getElementById("ring");
+    const offset = 502 - (502 * (Math.min(aqi, 500) / 500));
+    ring.style.strokeDashoffset = offset;
+
+    let color = "#00ffa3", status = "Excellent", advice = "";
+    
+    if(aqi > 250) { 
+        color = "#ff4b2b"; status = "Hazardous"; 
+        advice = "CRITICAL: High pollution detected. Seal greenhouses and suspend all outdoor fertilization to prevent chemical runoff.";
+    } else if(aqi > 150) { 
+        color = "#ff7e00"; status = "Poor"; 
+        advice = "WARNING: Dust levels affecting photosynthesis. Use light misting on leaves and avoid tilling the soil today.";
+    } else { 
+        color = "#00ffa3"; status = "Healthy"; 
+        advice = "OPTIMAL: Perfect conditions for nutrient absorption. Proceed with planned harvest and organic composting.";
+    }
+
+    document.documentElement.style.setProperty("--accent", color);
+    document.getElementById("aqi").innerText = aqi;
+    document.getElementById("status").innerText = status;
+    document.getElementById("temp").innerText = (24 + Math.random() * 8).toFixed(1) + "°C";
+    document.getElementById("hum").innerText = (40 + Math.random() * 30).toFixed(0) + "%";
+    document.getElementById("rain").innerText = (Math.random() * 5).toFixed(1) + "mm";
+    document.getElementById("soil").innerText = (50 + Math.random() * 40).toFixed(0) + "%";
+
+    const insights = [
+        {title: "Smart Irrigation", desc: aqi > 200 ? "Increase water frequency by 15% to settle dust." : "Maintain current schedule."},
+        {title: "Crop Defense", desc: advice},
+        {title: "Worker Safety", desc: aqi > 200 ? "Mandatory N95 masks for field staff." : "Standard gear sufficient."},
+        {title: "Market Timing", desc: "Stable weather; optimal window for transport remains open."}
+    ];
+
+    document.getElementById("insightGrid").innerHTML = insights.map(i => `
+        <div class="insight-item">
+            <h4>${i.title}</h4>
+            <p>${i.desc}</p>
+        </div>
+    `).join('');
+}
+
+// Initialize
+updateDistricts();
+setInterval(updateData, 5000);
+</script>
+
+</body>
+</html>

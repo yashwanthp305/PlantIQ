@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="{{ url_for('static', filename='js/translator.js') }}"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kisan Mitra | Unified Subsidy Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root { --primary: #1b5e20; --secondary: #fbc02d; --accent: #2e7d32; --bg: #f1f8e9; --white: #ffffff; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        body { background-color: var(--bg); color: #333; line-height: 1.6; }
+
+        header { background: var(--primary); color: var(--white); padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); }
+        .logo { font-size: 24px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+        #lang-select { padding: 8px 15px; border-radius: 20px; border: none; font-weight: bold; cursor: pointer; background: var(--white); color: var(--primary); }
+
+        .hero { background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1595113316349-9fa4ee24f884?auto=format&fit=crop&w=1200&q=80'); background-size: cover; background-position: center; color: white; padding: 80px 5%; text-align: center; }
+        
+        .filter-container { background: var(--white); margin: -50px 5% 30px; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); display: flex; gap: 15px; flex-wrap: wrap; border-bottom: 5px solid var(--secondary); }
+        .filter-group { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 8px; }
+        select { padding: 12px; border-radius: 8px; border: 1px solid #ddd; font-size: 16px; background: #fafafa; }
+        .btn-search { background: var(--secondary); color: #000; border: none; padding: 0 40px; border-radius: 8px; font-weight: bold; cursor: pointer; height: 50px; margin-top: auto; transition: 0.3s; }
+        .btn-search:hover { background: #f9a825; transform: translateY(-2px); }
+
+        /* Information Box */
+        .info-card { background: #e3f2fd; margin: 20px 5%; padding: 25px; border-radius: 12px; border-left: 6px solid #1976d2; }
+        .info-card h3 { color: #0d47a1; margin-bottom: 10px; }
+
+        .section-title { text-align: center; margin: 40px 0 10px; color: var(--primary); font-size: 28px; }
+
+        .vision-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding: 20px 5%; }
+        .vision-card { border-radius: 12px; overflow: hidden; background: white; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; }
+        .vision-card:hover { transform: scale(1.03); }
+        .vision-card img { width: 100%; height: 180px; object-fit: cover; }
+        .vision-content { padding: 15px; text-align: center; }
+
+        .subsidy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 25px; padding: 40px 5%; }
+        .card { background: var(--white); border-radius: 18px; padding: 25px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.4s; border: 1px solid #e0e0e0; display: flex; flex-direction: column; position: relative; }
+        .card:hover { transform: translateY(-8px); border-color: var(--accent); }
+        .card-icon { font-size: 40px; color: var(--accent); margin-bottom: 15px; }
+        .benefit-tag { background: #e8f5e9; color: #2e7d32; padding: 5px 12px; border-radius: 20px; font-weight: bold; display: inline-block; margin-bottom: 15px; }
+        
+        .card-footer { margin-top: auto; display: flex; justify-content: space-between; align-items: center; padding-top: 15px; border-top: 1px solid #eee; }
+        .btn-view { color: var(--primary); font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 5px; }
+        .btn-audio { background: #e3f2fd; border: none; color: #1976d2; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-size: 14px; }
+
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; z-index: 2000; padding: 20px; }
+        .modal-content { background: white; width: 100%; max-width: 700px; border-radius: 25px; padding: 40px; max-height: 90vh; overflow-y: auto; position: relative; }
+        .close-btn { position: absolute; top: 20px; right: 25px; font-size: 30px; cursor: pointer; color: #666; }
+        .info-section { margin-top: 25px; }
+        .info-section h4 { border-left: 4px solid var(--secondary); padding-left: 10px; margin-bottom: 15px; color: var(--primary); }
+        .doc-tag { display: inline-block; background: #f0f4f0; border: 1px solid #c8e6c9; padding: 5px 12px; border-radius: 15px; margin: 4px; font-size: 14px; }
+        .step-box { background: #fffde7; padding: 20px; border-radius: 12px; border-left: 5px solid var(--secondary); }
+        .apply-now { display: block; background: var(--primary); color: white; text-align: center; padding: 18px; border-radius: 12px; text-decoration: none; font-weight: bold; margin-top: 30px; font-size: 18px; }
+
+        .help-box { background: #fff; margin: 40px 5%; padding: 30px; border-radius: 15px; text-align: center; border: 2px dashed var(--accent); }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo"><i class="fas fa-seedling"></i> <span>Kisan Mitra</span></div>
+    <select id="lang-select" onchange="changeLanguage()">
+        <option value="en">English</option>
+        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+    </select>
+</header>
+
+<section class="hero">
+    <h1 id="ui-hero-h">Government Subsidies for Farmers</h1>
+    <p id="ui-hero-p">Direct access to schemes, documents, and application links.</p>
+</section>
+
+<section class="filter-container">
+    <div class="filter-group">
+        <label id="lbl-land">Farm Size / ಜಮೀನಿನ ಅಳತೆ / भूमि का आकार</label>
+        <select id="f-land">
+            <option value="all">Any Size</option>
+            <option value="micro">Up to 20 Kunte</option>
+            <option value="small">Small (1-2 Acres)</option>
+            <option value="large">Large (Above 2 Acres)</option>
+        </select>
+    </div>
+    <div class="filter-group">
+        <label id="lbl-cat">Category / ವಿಭಾಗ / श्रेणी</label>
+        <select id="f-cat">
+            <option value="all">All Categories</option>
+            <option value="cash">Cash Support</option>
+            <option value="solar">Solar & Water</option>
+            <option value="dairy">Dairy & Animals</option>
+            <option value="equip">Equipment</option>
+        </select>
+    </div>
+    <button class="btn-search" onclick="applyFilters()" id="ui-search">Search Subsidies</button>
+</section>
+
+<div class="info-card" id="subsidy-info-box">
+    <h3 id="ui-info-h">What is a Subsidy?</h3>
+    <p id="ui-info-p">A subsidy is financial help from the government to reduce the cost of farming. 
+       <b>When?</b> Usually after purchase or installation. 
+       <b>Criteria:</b> Must have valid Land Records (RTC) and an active bank account.</p>
+</div>
+
+<h2 class="section-title" id="ui-vision">National Visionary Schemes</h2>
+<section class="vision-grid">
+    <div class="vision-card">
+        <img src="https://img.etimg.com/thumb/msid-67784343,width-640,height-480,imgsize-397441,resizemode-4/modi.jpg" alt="PM Kisan">
+        <div class="vision-content"><h4 id="v-title-1">PM-KISAN</h4><p id="v-desc-1">Income support of ₹6,000/year</p></div>
+    </div>
+    <div class="vision-card">
+        <img src="https://ornatesolar.com/wp-content/uploads/2025/01/solar-pump-02-1200x745.jpg" alt="PM Kusum">
+        <div class="vision-content"><h4 id="v-title-2">PM-KUSUM</h4><p id="v-desc-2">Solar pumps for every farm</p></div>
+    </div>
+    <div class="vision-card">
+        <img src="https://udaipurkiran.com/wp-content/uploads/2025/02/PM-Matsya-Sampada-Yojana.webp" alt="Fisheries">
+        <div class="vision-content"><h4 id="v-title-3">Matsya Sampada</h4><p id="v-desc-3">Revolution in Fisheries</p></div>
+    </div>
+</section>
+
+<h2 class="section-title" id="ui-available">Available Subsidies</h2>
+<div class="subsidy-grid" id="subsidy-grid"></div>
+
+<div class="help-box">
+    <h3 id="ui-help-h">Need Offline Help?</h3>
+    <p id="ui-help-p">Visit your nearest <b>Grama One</b> or <b>Raitha Samparka Kendra</b>.</p>
+</div>
+
+<div class="modal" id="subModal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="m-title">Title</h2>
+        <div class="benefit-tag" id="m-benefit">Benefit</div>
+        
+        <div class="info-section">
+            <h4 id="ui-m-docs">Documents Required</h4>
+            <div id="m-docs"></div>
+        </div>
+
+        <div class="info-section">
+            <h4 id="ui-m-steps">How to Apply</h4>
+            <div class="step-box" id="m-steps"></div>
+        </div>
+
+        <a href="#" id="m-link" target="_blank" class="apply-now">Apply Officially ➔</a>
+    </div>
+</div>
+
+<script>
+    let currentLang = 'en';
+
+    const database = [
+        {
+            id: 1, cat: "cash", land: ["micro", "small", "large"], icon: "fa-hand-holding-usd",
+            link: "https://pmkisan.gov.in/",
+            data: {
+                en: { title: "PM-KISAN Nidhi", benefit: "₹6,000 / year", docs: ["Aadhaar Card", "Land RTC", "Bank Passbook"], steps: ["Open PM-KISAN website", "Enter Aadhaar & Phone", "Upload Land Records", "Wait for DBT Approval"], speech: "PM Kisan scheme provides 6000 rupees yearly support." },
+                kn: { title: "ಪಿಎಂ-ಕಿಸಾನ್ ನಿಧಿ", benefit: "₹6,000 / ವರ್ಷಕ್ಕೆ", docs: ["ಆಧಾರ್ ಕಾರ್ಡ್", "ಪಹಣಿ (RTC)", "ಬ್ಯಾಂಕ್ ಪಾಸ್ ಬುಕ್"], steps: ["ಪಿಎಂ-ಕಿಸಾನ್ ಜಾಲತಾಣಕ್ಕೆ ಹೋಗಿ", "ಆಧಾರ್ ಮತ್ತು ಮೊಬೈಲ್ ಸಂಖ್ಯೆ ನೀಡಿ", "ಜಮೀನಿನ ದಾಖಲೆ ಅಪ್ಲೋಡ್ ಮಾಡಿ", "ಹಣ ನೇರವಾಗಿ ಖಾತೆಗೆ ಜಮೆ"], speech: "ಪಿಎಂ ಕಿಸಾನ್ ಯೋಜನೆ ವರ್ಷಕ್ಕೆ ಆರು ಸಾವಿರ ರೂಪಾಯಿಗಳನ್ನು ನೀಡುತ್ತದೆ." },
+                hi: { title: "पीएम-किसान निधि", benefit: "₹6,000 / प्रति वर्ष", docs: ["आधार कार्ड", "जमीन की खतौनी", "बैंक पासबुक"], steps: ["पीएम-किसान वेबसाइट खोलें", "आधार और फोन नंबर दर्ज करें", "भूमि दस्तावेज अपलोड करें", "डीबीटी अनुमोदन की प्रतीक्षा करें"], speech: "पीएम किसान योजना सालाना 6000 रुपये की सहायता प्रदान करती है।" }
+            }
+        },
+        {
+            id: 2, cat: "solar", land: ["micro", "small"], icon: "fa-tint",
+            link: "https://kaverionline.karnataka.gov.in/",
+            data: {
+                en: { title: "Drip Irrigation", benefit: "90% Subsidy", docs: ["Pahani", "Caste Certificate", "Water Source ID"], steps: ["Visit Krishi Bhavan", "Technical Officer Survey", "Vendor Installation", "Subsidy Release"], speech: "Get 90 percent subsidy for drip irrigation systems." },
+                kn: { title: "ಹನಿ ನೀರಾವರಿ", benefit: "90% ಸಹಾಯಧನ", docs: ["ಪಹಣಿ (RTC)", "ಜಾತಿ ಪತ್ರ", "ನೀರಿನ ಮೂಲದ ದಾಖಲೆ"], steps: ["ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡಿ", "ಅಧಿಕಾರಿಯಿಂದ ಸಮೀಕ್ಷೆ", "ಸಲಕರಣೆ ಅಳವಡಿಕೆ", "ಸಬ್ಸಿಡಿ ಹಣ ಬಿಡುಗಡೆ"], speech: "ಹನಿ ನೀರಾವರಿಗೆ ಶೇಕಡಾ ತೊಂಬತ್ತರಷ್ಟು ರಿಯಾಯಿತಿ ಸಿಗಲಿದೆ." },
+                hi: { title: "ड्रिप सिंचाई", benefit: "90% सब्सिडी", docs: ["भूमि रिकॉर्ड", "जाति प्रमाण पत्र", "जल स्रोत आईडी"], steps: ["कृषि भवन जाएँ", "अधिकारी द्वारा सर्वेक्षण", "विक्रेता द्वारा स्थापना", "सब्सिडी जारी करना"], speech: "ड्रिप सिंचाई प्रणाली के लिए 90 प्रतिशत सब्सिडी प्राप्त करें।" }
+            }
+        },
+        {
+            id: 3, cat: "solar", land: ["small", "large"], icon: "fa-sun",
+            link: "https://pmkusum.mnre.gov.in/",
+            data: {
+                en: { title: "PM-KUSUM (Solar Pump)", benefit: "60% - 90% Off", docs: ["RTC Copy", "Aadhaar", "Photo"], steps: ["Apply on KUSUM portal", "Pay 10% Share", "Govt Approval", "Installation"], speech: "Get high power solar pumps at very low cost." },
+                kn: { title: "ಕುಸುಮ್ ಯೋಜನೆ (ಸೌರ ಪಂಪ್)", benefit: "60% - 90% ರಿಯಾಯಿತಿ", docs: ["ಪಹಣಿ", "ಆಧಾರ್ ಕಾರ್ಡ್", "ಫೋಟೋ"], steps: ["ಕುಸುಮ್ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ", "ಶೇ. 10ರಷ್ಟು ಹಣ ಪಾವತಿಸಿ", "ಅನುಮೋದನೆ ನಂತರ ಅಳವಡಿಕೆ"], speech: "ಸೌರ ಪಂಪ್‌ಸೆಟ್ ಅಳವಡಿಕೆಗೆ ಭಾರಿ ರಿಯಾಯಿತಿ ಸಿಗಲಿದೆ." },
+                hi: { title: "पीएम-कुसुम (सौर पंप)", benefit: "60% - 90% छूट", docs: ["भूमि रिकॉर्ड", "आधार कार्ड", "फोटो"], steps: ["कुसुम पोर्टल पर आवेदन करें", "10% हिस्सा भुगतान करें", "सरकारी मंजूरी", "स्थापना"], speech: "बहुत कम लागत पर उच्च शक्ति वाले सौर पंप प्राप्त करें।" }
+            }
+        },
+        {
+            id: 4, cat: "dairy", land: ["micro", "small", "large"], icon: "fa-cow",
+            link: "https://ahvs.karnataka.gov.in/",
+            data: {
+                en: { title: "Pashu Bhagya", benefit: "₹50,000 Subsidy/Loan", docs: ["Milk Union ID", "Caste Certificate", "Animal Health Card"], steps: ["Apply via Veterinary Doctor", "Bank Loan Process", "Purchase Cattle", "Subsidy Credit"], speech: "Support for buying cows, buffaloes, or goats." },
+                kn: { title: "ಪಶು ಭಾಗ್ಯ", benefit: "₹50,000 ಸಹಾಯಧನ", docs: ["ಡೈರಿ ಗುರುತಿನ ಚೀಟಿ", "ಜಾತಿ ಪತ್ರ", "ಪ್ರಾಣಿ ಆರೋಗ್ಯ ಕಾರ್ಡ್"], steps: ["ಪಶುವೈದ್ಯರಿಂದ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ", "ಬ್ಯಾಂಕ್ ಸಾಲ ಪಡೆಯಿರಿ", "ಹಸು/ಕುರಿ ಖರೀದಿಸಿ", "ಸಬ್ಸಿಡಿ ಹಣ ಪಡೆಯಿರಿ"], speech: "ಹಸು ಅಥವಾ ಕುರಿ ಸಾಕಾಣಿಕೆಗೆ ಪಶು ಭಾಗ್ಯ ಯೋಜನೆ ಸಹಕಾರಿ." },
+                hi: { title: "पशु भाग्य", benefit: "₹50,000 सब्सिडी", docs: ["डेयरी आईडी", "जाति प्रमाण पत्र", "पशु स्वास्थ्य कार्ड"], steps: ["पशु चिकित्सक के माध्यम से आवेदन", "बैंक ऋण प्रक्रिया", "पशु खरीदना", "सब्सिडी क्रेडिट"], speech: "गाय, भैंस या बकरी खरीदने के लिए सरकारी सहायता।" }
+            }
+        }
+    ];
+
+    const uiTexts = {
+        en: { 
+            h: "Government Subsidies for Farmers", p: "Direct access to schemes, documents, and application links.", 
+            search: "Search Subsidies", helpH: "Need Offline Help?", helpP: "Visit your nearest Grama One or Raitha Samparka Kendra.", 
+            mDocs: "Documents Required", mSteps: "How to Apply", mApply: "Apply Officially ➔", 
+            vision: "National Visionary Schemes", available: "Available Subsidies",
+            infoH: "What is a Subsidy?", infoP: "A subsidy is financial help from the government to reduce costs. <b>When?</b> Usually after purchase. <b>Criteria:</b> Farmers must have RTC and Bank Linkage.",
+            v1: ["PM-KISAN", "Income support of ₹6,000/year"], v2: ["PM-KUSUM", "Solar pumps for every farm"], v3: ["Matsya Sampada", "Revolution in Fisheries"]
+        },
+        kn: { 
+            h: "ರೈತರಿಗಾಗಿ ಸರ್ಕಾರಿ ಸಬ್ಸಿಡಿಗಳು", p: "ಯೋಜನೆಗಳು, ದಾಖಲೆಗಳು ಮತ್ತು ಅರ್ಜಿ ಲಿಂಕ್‌ಗಳಿಗೆ ನೇರ ಪ್ರವೇಶ.", 
+            search: "ಸಬ್ಸಿಡಿ ಹುಡುಕಿ", helpH: "ಸಹಾಯ ಬೇಕಿದೆಯೇ?", helpP: "ನಿಮ್ಮ ಹತ್ತಿರದ ಗ್ರಾಮ ಒನ್ ಅಥವಾ ರೈತ ಸಂಪರ್ಕ ಕೇಂದ್ರಕ್ಕೆ ಭೇಟಿ ನೀಡಿ.", 
+            mDocs: "ಬೇಕಾಗುವ ದಾಖಲೆಗಳು", mSteps: "ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು", mApply: "ಅರ್ಜಿ ಸಲ್ಲಿಸಲು ಇಲ್ಲಿ ಕ್ಲಿಕ್ ಮಾಡಿ ➔", 
+            vision: "ರಾಷ್ಟ್ರೀಯ ಪ್ರಮುಖ ಯೋಜನೆಗಳು", available: "ಲಭ್ಯವಿರುವ ಸಬ್ಸಿಡಿಗಳು",
+            infoH: "ಸಬ್ಸಿಡಿ ಎಂದರೆ ಏನು?", infoP: "ಸಬ್ಸಿಡಿ ಎಂದರೆ ಸರ್ಕಾರದಿಂದ ಸಿಗುವ ಆರ್ಥಿಕ ಸಹಾಯ. <b>ಯಾವಾಗ?</b> ಖರೀದಿ ನಂತರ. <b>ಅರ್ಹತೆ:</b> ರೈತರು ಪಹಣಿ ಮತ್ತು ಬ್ಯಾಂಕ್ ಖಾತೆ ಹೊಂದಿರಬೇಕು.",
+            v1: ["ಪಿಎಂ-ಕಿಸಾನ್", "₹6,000 ವಾರ್ಷಿಕ ಸಹಾಯ"], v2: ["ಪಿಎಂ-ಕುಸುಮ್", "ಸೌರ ಪಂಪ್‌ಸೆಟ್ ಯೋಜನೆ"], v3: ["ಮತ್ಸ್ಯ ಸಂಪದ", "ಮೀನುಗಾರಿಕೆ ಕ್ರಾಂತಿ"]
+        },
+        hi: { 
+            h: "किसानों के लिए सरकारी सब्सिडी", p: "योजनाओं, दस्तावेजों और आवेदन लिंक तक सीधी पहुँच।", 
+            search: "सब्सिडी खोजें", helpH: "मदद चाहिए?", helpP: "अपने नजदीकी ग्राम वन या रायता संपर्क केंद्र पर जाएँ।", 
+            mDocs: "आवश्यक दस्तावेज", mSteps: "आवेदन कैसे करें", mApply: "आधिकारिक आवेदन ➔", 
+            vision: "राष्ट्रीय दूरदर्शी योजनाएं", available: "उपलब्ध सब्सिडी",
+            infoH: "सब्सिडी क्या है?", infoP: "सब्सिडी सरकार से मिलने वाली वित्तीय मदद है। <b>कब?</b> आमतौर पर खरीद के बाद। <b>मानदंड:</b> किसानों के पास भूमि रिकॉर्ड और बैंक खाता होना चाहिए।",
+            v1: ["पीएम-किसान", "₹6,000 वार्षिक आय सहायता"], v2: ["पीएम-कुसुम", "हर खेत के लिए सौर पंप"], v3: ["मत्स्य संपदा", "मत्स्य पालन में क्रांति"]
+        }
+    };
+
+    function renderSubsidies(list) {
+        const container = document.getElementById('subsidy-grid');
+        container.innerHTML = '';
+        list.forEach(item => {
+            const content = item.data[currentLang] || item.data['en'];
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <i class="fas ${item.icon} card-icon"></i>
+                <h3>${content.title}</h3>
+                <div class="benefit-tag">${content.benefit}</div>
+                <div class="card-footer">
+                    <span class="btn-view" onclick="openModal(${item.id})">Details / विवरण / विवरण ➔</span>
+                    <button class="btn-audio" onclick="playAudio('${content.speech}')"><i class="fas fa-volume-up"></i> Listen</button>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    }
+
+    function openModal(id) {
+        const item = database.find(x => x.id === id);
+        const content = item.data[currentLang] || item.data['en'];
+        const ui = uiTexts[currentLang] || uiTexts['en'];
+
+        document.getElementById('m-title').innerText = content.title;
+        document.getElementById('m-benefit').innerText = content.benefit;
+        document.getElementById('m-link').href = item.link;
+        document.getElementById('m-link').innerText = ui.mApply;
+        document.getElementById('ui-m-docs').innerText = ui.mDocs;
+        document.getElementById('ui-m-steps').innerText = ui.mSteps;
+
+        const docsContainer = document.getElementById('m-docs');
+        docsContainer.innerHTML = '';
+        content.docs.forEach(d => {
+            docsContainer.innerHTML += `<span class="doc-tag">${d}</span>`;
+        });
+
+        const stepsContainer = document.getElementById('m-steps');
+        stepsContainer.innerHTML = '';
+        content.steps.forEach((s, idx) => {
+            stepsContainer.innerHTML += `<p><b>${idx+1}.</b> ${s}</p>`;
+        });
+
+        document.getElementById('subModal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('subModal').style.display = 'none'; }
+
+    function applyFilters() {
+        const land = document.getElementById('f-land').value;
+        const cat = document.getElementById('f-cat').value;
+        const filtered = database.filter(i => (land === 'all' || i.land.includes(land)) && (cat === 'all' || i.cat === cat));
+        renderSubsidies(filtered);
+    }
+
+    function changeLanguage() {
+        currentLang = document.getElementById('lang-select').value;
+        const ui = uiTexts[currentLang];
+        
+        document.getElementById('ui-hero-h').innerText = ui.h;
+        document.getElementById('ui-hero-p').innerText = ui.p;
+        document.getElementById('ui-search').innerText = ui.search;
+        document.getElementById('ui-vision').innerText = ui.vision;
+        document.getElementById('ui-available').innerText = ui.available;
+        document.getElementById('ui-help-h').innerText = ui.helpH;
+        document.getElementById('ui-help-p').innerHTML = ui.helpP;
+        
+        document.getElementById('ui-info-h').innerText = ui.infoH;
+        document.getElementById('ui-info-p').innerHTML = ui.infoP;
+
+        // Vision cards
+        document.getElementById('v-title-1').innerText = ui.v1[0];
+        document.getElementById('v-desc-1').innerText = ui.v1[1];
+        document.getElementById('v-title-2').innerText = ui.v2[0];
+        document.getElementById('v-desc-2').innerText = ui.v2[1];
+        document.getElementById('v-title-3').innerText = ui.v3[0];
+        document.getElementById('v-desc-3').innerText = ui.v3[1];
+
+        renderSubsidies(database);
+    }
+
+    function playAudio(text) {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        if(currentLang === 'kn') utter.lang = 'kn-IN';
+        else if(currentLang === 'hi') utter.lang = 'hi-IN';
+        else utter.lang = 'en-IN';
+        window.speechSynthesis.speak(utter);
+    }
+
+    window.onclick = (e) => { if (e.target == document.getElementById('subModal')) closeModal(); }
+    renderSubsidies(database);
+</script>
+
+</body>
+</html>

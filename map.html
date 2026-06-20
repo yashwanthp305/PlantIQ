@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional India Agriculture Map</title>
+    <script src="https://cdn.amcharts.com/lib/5/index.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/map.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/geodata/indiaLow.js"></script>
+    <script src="https://cdn.amcharts.com/lib/5/themes/Animated.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        #chartdiv {
+            width: 70%;
+            height: 100%;
+            background-color: #ffffff;
+        }
+
+        .info-sidebar {
+            width: 30%;
+            padding: 40px;
+            background: #2d3436;
+            color: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .header h1 {
+            color: #55efc4;
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+
+        .status-badge {
+            background: #00b894;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        .data-box {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            border-left: 5px solid #55efc4;
+        }
+
+        .data-box h3 {
+            margin: 0 0 10px 0;
+            font-size: 14px;
+            color: #b2bec3;
+            text-transform: uppercase;
+        }
+
+        .data-box p {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
+
+        #welcome-msg {
+            text-align: center;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="chartdiv"></div>
+
+    <div class="info-sidebar">
+        <div id="welcome-msg">
+            <h2>Wonderful India</h2>
+            <p>Click on any state on the map to see its Agricultural status.</p>
+        </div>
+
+        <div id="details-panel" style="display: none;">
+            <div class="header">
+                <span class="status-badge">AGRI-LIVE DATA</span>
+                <h1 id="state-name">State Name</h1>
+            </div>
+
+            <div class="data-box">
+                <h3>Major Crops Grown</h3>
+                <p id="crops-list">Rice, Wheat, Sugarcane</p>
+            </div>
+
+            <div class="data-box">
+                <h3>Agricultural Status</h3>
+                <p id="agri-status">Leading producer in North India</p>
+            </div>
+
+            <div class="data-box">
+                <h3>Most Grown Crop</h3>
+                <p id="top-crop">Wheat</p>
+            </div>
+        </div>
+    </div>
+
+<script>
+// 1. Data Object for all states
+const agriData = {
+    "IN-KA": { crops: "Coffee, Silk, Ragi, Maize", status: "70% of India's Coffee production", top: "Coffee" },
+    "IN-MH": { crops: "Cotton, Soyabean, Sugarcane, Grapes", status: "Leading in Horticulture", top: "Sugarcane" },
+    "IN-UP": { crops: "Wheat, Sugarcane, Potatoes, Rice", status: "Sugar Bowl of India", top: "Wheat" },
+    "IN-PB": { crops: "Wheat, Rice, Cotton, Mustard", status: "Highest yield per hectare", top: "Wheat" },
+    "IN-WB": { crops: "Rice, Jute, Tea, Mango", status: "Largest Rice producer", top: "Rice" },
+    "IN-GJ": { crops: "Cotton, Groundnut, Cumin", status: "Top commercial crop state", top: "Cotton" },
+    "IN-RJ": { crops: "Mustard, Bajra, Spices", status: "Largest Mustard producer", top: "Mustard" },
+    "IN-MP": { crops: "Soybean, Pulses, Garlic", status: "Pulse Capital of India", top: "Soybean" },
+    "IN-TN": { crops: "Bananas, Coconut, Turmeric, Rice", status: "Leading in Tropical Fruits", top: "Coconut" },
+    "IN-AP": { crops: "Chillies, Tobacco, Maize", status: "India's Spicy State", top: "Chillies" },
+    "IN-KL": { crops: "Rubber, Pepper, Cardamom", status: "Primary Rubber Source", top: "Rubber" }
+};
+
+// 2. Create the Map
+am5.ready(function() {
+    var root = am5.Root.new("chartdiv");
+    root.setThemes([am5themes_Animated.new(root)]);
+
+    var chart = root.container.children.push(am5map.MapChart.new(root, {
+        panX: "rotateX",
+        panY: "none",
+        projection: am5map.geoMercator()
+    }));
+
+    var polygonSeries = chart.series.push(am5map.MapPolygonSeries.new(root, {
+        geoJSON: am5geodata_indiaLow,
+        valueField: "value"
+    }));
+
+    // Style the states
+    polygonSeries.mapPolygons.template.setAll({
+        tooltipText: "{name}",
+        interactive: true,
+        fill: am5.color(0xbdc3c7),
+        templateField: "polygonSettings",
+        stroke: am5.color(0xffffff),
+        strokeWidth: 1
+    });
+
+    // Hover effect
+    polygonSeries.mapPolygons.template.states.create("hover", {
+        fill: am5.color(0x00b894)
+    });
+
+    // CLICK EVENT
+    polygonSeries.mapPolygons.template.events.on("click", function(ev) {
+        var dataItem = ev.target.dataItem;
+        var stateId = dataItem.get("id"); // e.g. IN-KA
+        var stateName = dataItem.dataContext.name;
+        
+        // Show panel, hide welcome
+        document.getElementById("welcome-msg").style.display = "none";
+        document.getElementById("details-panel").style.display = "block";
+
+        // Update Text
+        document.getElementById("state-name").innerText = stateName;
+        
+        if(agriData[stateId]) {
+            document.getElementById("crops-list").innerText = agriData[stateId].crops;
+            document.getElementById("agri-status").innerText = agriData[stateId].status;
+            document.getElementById("top-crop").innerText = agriData[stateId].top;
+        } else {
+            document.getElementById("crops-list").innerText = "Data pending for this region.";
+            document.getElementById("agri-status").innerText = "Information being updated.";
+            document.getElementById("top-crop").innerText = "N/A";
+        }
+    });
+
+    // Make map zoomable
+    chart.set("zoomControl", am5map.ZoomControl.new(root, {}));
+});
+</script>
+
+</body>
+</html>

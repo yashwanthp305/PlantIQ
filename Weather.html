@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AGROCAST AI Pro - Intelligent Farming</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-green: #4ade80;
+            --accent-orange: #fb923c;
+            --accent-red: #ef4444;
+            --text-main: #f8fafc;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body {
+            background-color: #0f172a;
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            transition: background-image 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: "";
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(15,23,42,0.85) 0%, rgba(15,23,42,0.4) 100%);
+            z-index: -1;
+        }
+
+        header {
+            padding: 20px 5%; display: flex; justify-content: space-between; align-items: center;
+            backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass-border);
+            position: sticky; top: 0; z-index: 100;
+        }
+
+        .logo { font-size: 1.6rem; font-weight: 800; letter-spacing: -1px; }
+        .logo span { color: var(--accent-green); }
+
+        .search-box { display: flex; gap: 12px; }
+        .search-box input {
+            padding: 12px 25px; border-radius: 40px; border: 1px solid var(--glass-border);
+            background: rgba(255,255,255,0.1); color: white; outline: none; width: 300px;
+        }
+        .search-box button {
+            padding: 12px 28px; border-radius: 40px; border: none;
+            background: var(--accent-green); color: #064e3b; font-weight: 700; cursor: pointer;
+        }
+
+        .dashboard-grid {
+            display: grid; grid-template-columns: 1fr 1.8fr; gap: 25px;
+            padding: 30px 5%; max-width: 1600px; margin: 0 auto;
+        }
+
+        .card {
+            background: var(--glass-bg); backdrop-filter: blur(25px);
+            border: 1px solid var(--glass-border); border-radius: 30px; padding: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        .ai-advisory-container {
+            grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 25px;
+            padding: 35px; border-left: 8px solid var(--accent-green);
+            background: linear-gradient(90deg, rgba(74, 222, 128, 0.1) 0%, rgba(15,23,42,0.6) 100%);
+        }
+
+        .status-badge {
+            padding: 6px 16px; border-radius: 50px; font-size: 0.75rem; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 1px; animation: pulse 2s infinite;
+        }
+        
+        .risk-high { background: rgba(239, 68, 68, 0.3); color: #fca5a5; border: 1px solid var(--accent-red); }
+        .risk-low { background: rgba(74, 222, 128, 0.3); color: #86efac; border: 1px solid var(--accent-green); }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        .advice-card h4 { font-size: 0.8rem; color: var(--accent-green); margin-bottom: 12px; text-transform: uppercase; }
+        .advice-content { font-size: 0.95rem; line-height: 1.7; color: #cbd5e1; }
+
+        .temp-display { font-size: 6rem; font-weight: 800; margin: 15px 0; letter-spacing: -4px; }
+        .weather-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 25px; }
+        .metric-item { background: rgba(255,255,255,0.05); padding: 15px; border-radius: 20px; text-align: center; border: 1px solid rgba(255,255,255,0.05); }
+        .metric-item span { display: block; font-size: 0.7rem; color: #94a3b8; text-transform: uppercase; }
+        .metric-item strong { font-size: 1.2rem; display: block; margin-top: 5px; }
+
+        #map { height: 280px; border-radius: 24px; width: 100%; border: 1px solid var(--glass-border); margin-top: 20px; }
+        .chart-wrapper { height: 300px; }
+
+        .ai-insight-card{ background: rgba(15, 23, 42, 0.8); padding:25px; border-radius:30px; margin-top:0px; border:1px solid var(--glass-border); }
+        .ai-insight-card h4{ color:#22c55e; margin-bottom:15px; text-transform: uppercase; font-size: 0.9rem; letter-spacing: 1px; }
+        .insight-item{ padding:10px 0; font-size:14px; color:#cbd5f5; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        @media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } .ai-advisory-container { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">AGROCAST <span>AI PRO</span></div>
+        <div class="search-box">
+            <input type="text" id="citySearch" placeholder="Enter Region or Farm Name...">
+            <button onclick="searchCity()">Analyze Farm</button>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <div class="card">
+            <h2 id="locName" style="font-size: 1.8rem;">Detecting Location...</h2>
+            <p id="currDate" style="color: #94a3b8; font-size: 0.9rem; margin-top: 5px;"></p>
+            <div class="temp-display" id="currTemp">--°</div>
+            
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 20px;">
+                <span id="mainIcon" style="font-size: 2.5rem;">🛰️</span>
+                <div>
+                    <div id="mainDesc" style="font-size: 1.1rem; font-weight: 600;">Scanning...</div>
+                    <div id="feelsLike" style="font-size: 0.85rem; color: #94a3b8;">Syncing sensors...</div>
+                </div>
+            </div>
+
+            <div class="weather-grid">
+                <div class="metric-item"><span>Wind</span><strong id="mWind">--</strong></div>
+                <div class="metric-item"><span>Humidity</span><strong id="mHum">--</strong></div>
+                <div class="metric-item"><span>Precipitation</span><strong id="mRain">--</strong></div>
+                <div class="metric-item"><span>Visibility</span><strong id="mVis">--</strong></div>
+            </div>
+
+            <div id="map"></div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 25px;">
+            <div class="card" style="background: radial-gradient(circle at top right, rgba(74, 222, 128, 0.1), transparent); position: relative; overflow: hidden;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                    <h3 style="font-size: 1rem; letter-spacing: 1px;">🛡️ AI ATMOSPHERE WATCH</h3>
+                    <div id="sentinelOrb" style="width: 20px; height: 20px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 20px var(--accent-green); animation: pulse 1.5s infinite;"></div>
+                </div>
+                
+                <div style="text-align: center; padding: 30px 0;">
+                    <div id="alertIcon" style="font-size: 4.5rem; margin-bottom: 10px;">🛰️</div>
+                    <h1 id="alertStatus" style="letter-spacing: 3px; font-weight: 800; color: var(--accent-green); text-transform: uppercase;">System Calm</h1>
+                    <p id="alertSubtext" style="color: #94a3b8; font-size: 0.9rem;">Monitoring hyper-local micro-climates...</p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 0px;">
+                    <div class="metric-item" style="text-align: left;">
+                        <span style="font-size: 0.6rem;">ANOMALY RISK</span>
+                        <strong id="shiftRisk" style="font-size: 0.9rem; color: var(--accent-green);">LOW</strong>
+                    </div>
+                    <div class="metric-item" style="text-align: left;">
+                        <span style="font-size: 0.6rem;">OPERATIONS</span>
+                        <strong id="machineryWindow" style="font-size: 0.9rem; color: #fff;">PROCEED</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="ai-insight-card">
+                <h4>🌾 Dynamic Farm Insights</h4>
+                <div class="insight-item">🌡 <span id="tempAdvice">Analyzing thermal stress...</span></div>
+                <div class="insight-item">💧 <span id="waterAdvice">Calculating transpiration rate...</span></div>
+                <div class="insight-item">🌬 <span id="windAdvice">Monitoring spray drift safety...</span></div>
+                <div class="insight-item">🌧 <span id="rainAdvice">Predicting precipitation impact...</span></div>
+            </div>
+
+            <div class="card">
+                <h3 style="margin-bottom: 20px;">📈 24-Hour Growth Window Forecast</h3>
+                <div class="chart-wrapper">
+                    <canvas id="growthChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="card ai-advisory-container">
+            <div style="grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="font-size: 1.4rem; color: var(--accent-green);">🤖 AI Agronomist Intelligence</h3>
+                <span id="riskBadge" class="status-badge risk-low">Normal Conditions</span>
+            </div>
+            <div class="advice-card">
+                <h4>⚠️ Ecological Risk</h4>
+                <div class="advice-content" id="aiRisks">Evaluating pest and moisture stress vectors...</div>
+            </div>
+            <div class="advice-card">
+                <h4>🌾 Crop Suitability</h4>
+                <div class="advice-content" id="aiCrops">Analyzing climate-to-crop compatibility...</div>
+            </div>
+            <div class="advice-card">
+                <h4>💡 Field Strategy</h4>
+                <div class="advice-content" id="aiStrategy">Generating precision farming schedule...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let growthChart, map, marker;
+
+        const backgrounds = {
+            sunny: "url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&q=80&w=2000')",
+            cloudy: "url('https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&q=80&w=2000')",
+            rainy: "url('https://images.unsplash.com/photo-1428592953211-077101b2021b?auto=format&fit=crop&q=80&w=2000')",
+            stormy: "url('https://images.unsplash.com/photo-1605727216801-e27ce1d0ce16?auto=format&fit=crop&q=80&w=2000')",
+            default: "url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31?auto=format&fit=crop&q=80&w=2000')"
+        };
+
+        async function updateDashboard(lat, lon, cityName) {
+            try {
+                const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&hourly=temperature_2m,relativehumidity_2m,visibility,windspeed_10m,precipitation,weathercode,apparent_temperature&timezone=auto`);
+                const data = await res.json();
+                const current = data.current_weather;
+                const weather = getAgroDetails(current.weathercode);
+
+                document.body.style.backgroundImage = backgrounds[weather.type] || backgrounds.default;
+                document.getElementById('locName').innerText = cityName;
+                document.getElementById('currTemp').innerText = `${Math.round(current.temperature)}°`;
+                document.getElementById('mainDesc').innerText = weather.label;
+                document.getElementById('mainIcon').innerText = weather.icon;
+                document.getElementById('feelsLike').innerText = `Feels like ${Math.round(data.hourly.apparent_temperature[0])}°C`;
+                document.getElementById('currDate').innerText = new Date().toLocaleString('en-US', { weekday: 'long', hour: 'numeric', minute: 'numeric' });
+                
+                document.getElementById('mWind').innerText = `${current.windspeed} km/h`;
+                document.getElementById('mHum').innerText = `${data.hourly.relativehumidity_2m[0]}%`;
+                document.getElementById('mRain').innerText = `${data.hourly.precipitation[0]} mm`;
+                document.getElementById('mVis').innerText = `${Math.round(data.hourly.visibility[0]/1000)} km`;
+
+                // TRIGER AI FUNCTIONS
+                runAgroAI(current.temperature, current.weathercode, weather.type);
+                handleAIAlerter(current.weathercode, current.windspeed);
+                updateFarmAdvice(current.temperature, data.hourly.relativehumidity_2m[0], current.windspeed, data.hourly.precipitation[0]);
+
+                initMap(lat, lon);
+                initChart(data.hourly.temperature_2m.slice(0, 24));
+            } catch (err) { console.error("Update failed", err); }
+        }
+
+        function getAgroDetails(code) {
+            if (code === 0) return { label: "Clear Conditions", icon: "☀️", type: "sunny" };
+            if (code <= 3) return { label: "Mild Cloud Cover", icon: "🌤️", type: "cloudy" };
+            if (code >= 51 && code <= 67) return { label: "Precipitation Active", icon: "🌧️", type: "rainy" };
+            if (code >= 95) return { label: "Severe Storm", icon: "⛈️", type: "stormy" };
+            return { label: "Overcast", icon: "☁️", type: "cloudy" };
+        }
+
+        function runAgroAI(temp, code, type) {
+            const riskBadge = document.getElementById('riskBadge');
+            const r = document.getElementById('aiRisks');
+            const c = document.getElementById('aiCrops');
+            const s = document.getElementById('aiStrategy');
+
+            if (type === 'rainy' || type === 'stormy') {
+                riskBadge.innerText = "High Risk: Saturation"; riskBadge.className = "status-badge risk-high";
+                r.innerHTML = "• High probability of <b>Fungal Pathogens</b>.<br>• Potential Nitrogen leaching.";
+                c.innerHTML = "• <b>Ideal:</b> Rice, Sugarcane.<br>• <b>Avoid:</b> Sowing cereals.";
+                s.innerHTML = "• Suspend all spraying.<br>• Activate drainage systems.";
+            } else if (temp > 30) {
+                riskBadge.innerText = "Risk: Heat Stress"; riskBadge.className = "status-badge risk-high";
+                r.innerHTML = "• Elevated <b>Evapotranspiration</b>.<br>• Risk of blossom drop.";
+                c.innerHTML = "• <b>Ideal:</b> Millets, Sorghum.<br>• <b>Stress:</b> Leafy greens.";
+                s.innerHTML = "• Irrigate pre-dawn.<br>• Apply organic mulch.";
+            } else {
+                riskBadge.innerText = "Optimal Conditions"; riskBadge.className = "status-badge risk-low";
+                r.innerHTML = "• Low environmental stress detected.";
+                c.innerHTML = "• <b>Optimal:</b> Wheat, Potatoes, Legumes.";
+                s.innerHTML = "• Perfect fertilizer window.<br>• Proceed with harvest.";
+            }
+        }
+
+        function handleAIAlerter(code, wind) {
+            const orb = document.getElementById('sentinelOrb');
+            const status = document.getElementById('alertStatus');
+            const icon = document.getElementById('alertIcon');
+            const shift = document.getElementById('shiftRisk');
+            const machine = document.getElementById('machineryWindow');
+
+            if (code >= 95 || wind > 30) {
+                orb.style.background = "#ef4444"; status.innerText = "CRITICAL ALERT"; status.style.color = "#ef4444";
+                icon.innerText = "⛈️"; shift.innerText = "CRITICAL"; machine.innerText = "HALT";
+            } else if (code >= 51 || wind > 20) {
+                orb.style.background = "#fb923c"; status.innerText = "UNSTABLE"; status.style.color = "#fb923c";
+                icon.innerText = "🌧️"; shift.innerText = "MEDIUM"; machine.innerText = "CAUTION";
+            } else {
+                orb.style.background = "#4ade80"; status.innerText = "SYSTEM CALM"; status.style.color = "#4ade80";
+                icon.innerText = "🛰️"; shift.innerText = "LOW"; machine.innerText = "PROCEED";
+            }
+        }
+
+        function updateFarmAdvice(temp, humidity, wind, rain) {
+            document.getElementById("tempAdvice").innerText = temp > 30 ? "Heat detected. Irrigate to cool root zones." : "Ideal temp for metabolic growth.";
+            document.getElementById("waterAdvice").innerText = humidity < 40 ? "Low humidity. Monitor for leaf wilting." : "Humidity levels optimal for hydration.";
+            document.getElementById("windAdvice").innerText = wind > 20 ? "High wind. Risk of spray drift. Stop application." : "Calm winds. Safe for pesticide application.";
+            document.getElementById("rainAdvice").innerText = rain > 1 ? "Rain detected. Soil saturation increasing." : "Dry window. Good for field entry.";
+        }
+
+        function initMap(lat, lon) {
+            if (!map) {
+                map = L.map('map', {zoomControl: false}).setView([lat, lon], 12);
+                L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png').addTo(map);
+                marker = L.marker([lat, lon]).addTo(map);
+            } else {
+                map.setView([lat, lon], 12); marker.setLatLng([lat, lon]);
+            }
+        }
+
+        function initChart(temps) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            if (growthChart) growthChart.destroy();
+            const grad = ctx.createLinearGradient(0, 0, 0, 300);
+            grad.addColorStop(0, 'rgba(74, 222, 128, 0.4)'); grad.addColorStop(1, 'rgba(74, 222, 128, 0)');
+            growthChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 24}, (_, i) => `${i}:00`),
+                    datasets: [{ data: temps, borderColor: '#4ade80', borderWidth: 3, pointRadius: 0, fill: true, backgroundColor: grad, tension: 0.4 }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' } }, x: { grid: { display: false } } }
+                }
+            });
+        }
+
+        async function searchCity() {
+            const val = document.getElementById('citySearch').value;
+            if (!val) return;
+            const res = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${val}`);
+            const data = await res.json();
+            if (data.results) {
+                const loc = data.results[0];
+                updateDashboard(loc.latitude, loc.longitude, loc.name);
+            }
+        }
+
+        navigator.geolocation.getCurrentPosition(
+            p => updateDashboard(p.coords.latitude, p.coords.longitude, "Local Farm"),
+            e => updateDashboard(51.5074, -0.1278, "London (Default)")
+        );
+    </script>
+</body>
+</html>
